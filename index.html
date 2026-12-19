@@ -436,10 +436,46 @@ body.is-spinning .lever{pointer-events:none}
 #foil.gone{opacity:0; pointer-events:none}
 .sc-hint{margin:0; font-size:clamp(14px,1.15vw,18px); color:var(--text-dim); text-align:center}
 
-/* 6. ball throw (male or female) */
-#throwView{height:calc(100vh - 165px); height:calc(100dvh - 165px)}
-#throwCv{display:block; width:100%; height:100%; cursor:pointer; -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 2%, #000 98%, transparent 100%); mask-image:linear-gradient(90deg, transparent 0, #000 2%, #000 98%, transparent 100%)}
-body.is-spinning #throwCv{cursor:default}
+/* 6. ball drop (male or female) */
+#dropView{height:calc(100vh - 165px); height:calc(100dvh - 165px)}
+#dropCv{display:block; width:100%; height:100%; cursor:pointer}
+body.is-spinning #dropCv{cursor:default}
+
+/* the prize on now (from the Set up list) */
+.prize{display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; padding:10px 12px; border-radius:18px}
+.prize .mid{text-align:center; min-width:0}
+.prize .p-name{font-family:var(--title-font); font-weight:700; font-size:clamp(20px,2vw,34px); line-height:1.15; color:var(--strong); overflow-wrap:anywhere}
+.prize .p-gift{font-size:clamp(13px,1.15vw,19px); line-height:1.3; color:var(--text); overflow-wrap:anywhere}
+.prize .p-gift:empty{display:none}
+.prize .btn svg,.handle svg,.del svg{width:18px; height:18px; flex:none}
+.prize .btn.sq{padding:8px 10px}
+.prize .mid .btn{margin-top:6px}
+.prize.over #nextPrizeBtn{background:var(--primary-bg); color:var(--primary-ink); border-color:var(--primary-line)}
+body.is-spinning .prize .btn{opacity:.4; pointer-events:none}
+.w-gift{margin-top:12px; font-size:clamp(16px,2vw,28px); font-weight:600; color:var(--win-merry)}
+@media (min-width:981px) and (max-height:820px){            /* a small laptop: room for the prize */
+  body.has-plan .side{gap:10px} body.has-plan .readout{--rb:clamp(28px,3.5vw,56px); padding:12px 20px}
+  body.has-plan .prize{padding:6px 12px} body.has-plan .prize .mid .btn{margin-top:3px; padding:4px 12px} body.has-plan .btn-spin{padding:12px 20px}
+}
+/* the Set up window */
+.dialog.xwide{width:min(900px,100%)}
+.plan-row{display:grid; grid-template-columns:26px minmax(90px,1fr) minmax(0,2fr) 142px 74px 34px; gap:8px; align-items:center; padding:7px 6px; border-bottom:1px solid var(--line); border-radius:10px}
+.plan-row.head{font-size:12.5px; color:var(--text-faint); padding-bottom:4px; border-radius:0}
+.plan-row.now{background:var(--row-hi)}
+.plan-row.drag{background:var(--glass-2); box-shadow:var(--shadow)}
+.plan-row.break .f-text{grid-column:2 / 6}
+.plan-row input,.plan-row select{width:100%; min-width:0; height:38px; padding:0 10px; border-radius:10px; border:1px solid var(--line); background:var(--field-bg); color:var(--text); font:15px "Segoe UI",system-ui,sans-serif}
+.plan-row input::placeholder{color:var(--text-faint)}
+.plan-row option{background:#ffffff; color:#1f1a16}
+.plan-row.break input{font-style:italic}
+.handle,.del{display:grid; place-items:center; height:34px; padding:0; border:0; border-radius:10px; background:transparent; color:var(--text-dim)}
+.handle{cursor:grab; touch-action:none}
+.drag .handle{cursor:grabbing}
+.del{cursor:pointer}
+.handle:hover,.del:hover{background:var(--glass-2); color:var(--text)}
+.plan-top{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px}
+.dialog .plan-top h2{flex:1; margin:0}
+.plan-empty{padding:26px 10px; text-align:center}
 
 /* names window: what was found in the list */
 .found{display:grid; gap:6px; margin-top:8px}
@@ -465,10 +501,11 @@ body.is-spinning #throwCv{cursor:default}
   .readout{--rb:clamp(28px,8vw,56px)}
   .designs{grid-template-columns:repeat(2,1fr)}
   .games{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .prize .p-name{font-size:24px} .prize .p-gift{font-size:15px}
   body[data-game] main{grid-template-columns:1fr}
   .stage{height:auto; padding:6px 0}
   #wallView{height:68vh}
-  #throwView{height:min(96vw,62vh)}
+  #dropView{height:min(116vw,64vh)}
   .overlay{grid-template-columns:minmax(0,1fr)}
   .slot-wrap{padding-right:0}
   .slot{padding:10px 10px 16px; border-width:7px}
@@ -478,6 +515,14 @@ body.is-spinning #throwCv{cursor:default}
   .globe-wrap{width:min(72vw,42vh)}
 }
 @media (max-width: 600px){
+  .actions{gap:4px; flex-wrap:nowrap} .icon-btn{padding:8px; gap:6px} .icon-btn .count{padding:1px 6px}
+  .dialog .plan-top h2{flex-basis:100%}
+  .plan-row{grid-template-columns:24px minmax(0,1fr) 66px 32px}
+  .plan-row.head{display:none}
+  .plan-row .handle{grid-column:1; grid-row:1}
+  .plan-row .f-prize{grid-column:2 / 4; grid-row:1} .plan-row .del{grid-column:4; grid-row:1}
+  .plan-row .f-gift{grid-column:2 / 5; grid-row:2} .plan-row .f-who{grid-column:2; grid-row:3} .plan-row .f-count{grid-column:3 / 5; grid-row:3}
+  .plan-row.break .f-text{grid-column:2 / 4; grid-row:1}
   .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tabs button{font-size:15px}
 }
@@ -503,6 +548,10 @@ body.is-spinning #throwCv{cursor:default}
       <button class="icon-btn lock" id="namesBtn" title="Add or change the staff names">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16.5 14.6c2.7.1 4.5 1.8 5 4.6"/></svg>
         <span class="label">Names</span><span class="count" id="namesCount">0</span>
+      </button>
+      <button class="icon-btn lock" id="planBtn" title="Set up the prizes and the order of the draws">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h11M10 12h11M10 18h11"/><path d="M3 6l1.2 1.2L6.5 5M3 12l1.2 1.2 2.3-2.2M3 18l1.2 1.2 2.3-2.2"/></svg>
+        <span class="label">Set up</span>
       </button>
       <button class="icon-btn" id="soundBtn" aria-pressed="true" title="Sound on / off">
         <svg class="on-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>
@@ -583,10 +632,15 @@ body.is-spinning #throwCv{cursor:default}
         <p class="sc-hint" id="scHint"></p>
       </div>
 
-      <div class="game-view stage" id="throwView" data-game="throw" hidden><canvas id="throwCv" aria-label="Throw the ball: male or female"></canvas></div>
+      <div class="game-view stage" id="dropView" data-game="drop" hidden><canvas id="dropCv" aria-label="Drop the ball: male or female"></canvas></div>
     </div>
 
     <section class="side">
+      <div class="prize glass" id="prizeBar" hidden>
+        <button class="btn small sq" id="prevPrizeBtn" aria-label="Previous draw" title="Previous draw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="mid"><div class="p-name" id="prizeName"></div><div class="p-gift" id="prizeGift"></div><button class="btn small" id="oneMoreBtn" hidden>One more winner</button></div>
+        <button class="btn small" id="nextPrizeBtn">Next draw <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
       <div class="tabs" id="modeTabs" role="group" aria-label="Who is in the draw">
         <button data-mode="all" title="Everyone in one draw (key 1)">All staff</button>
         <button data-mode="nat" title="First the nationality, then the winner (key 2)">By nationality</button>
@@ -670,8 +724,8 @@ body.is-spinning #throwCv{cursor:default}
       </div>
     </div>
     <div class="set-row">
-      <div>Chance of each nationality, gender and branch<small id="chanceNote"></small></div>
-      <div class="seg" id="chanceSeg"><button data-v="staff">By number of staff</button><button data-v="same">All the same</button></div>
+      <div>Size of each nationality, gender and branch<small id="chanceNote"></small></div>
+      <div class="seg" id="chanceSeg"><button data-v="same">All the same</button><button data-v="staff">By number of staff</button></div>
     </div>
     <div class="set-row"><div>No repeats<small>A nationality, gender or branch that already won is left out until all of them have had a turn.</small></div><button class="switch" id="repeatSwitch" role="switch" aria-checked="false" aria-label="No repeats"></button></div>
     <div class="set-row"><div>Falling snow</div><button class="switch" id="snowSwitch" role="switch" aria-checked="true" aria-label="Falling snow"></button></div>
@@ -688,6 +742,7 @@ body.is-spinning #throwCv{cursor:default}
 <div class="overlay" id="winModal" hidden>
   <div class="dialog winner-card" role="dialog" aria-modal="true" aria-labelledby="wName">
     <div class="w-ribbon" id="wNo">Winner #1</div>
+    <div class="w-gift" id="wGift" hidden></div>
     <div class="w-name" id="wName"></div>
     <div class="w-branch" id="wBranch"></div>
     <div class="w-merry">Merry Christmas!</div>
@@ -707,6 +762,32 @@ body.is-spinning #throwCv{cursor:default}
     <div class="w-branch" id="gSub"></div>
     <div class="w-merry">Who will it be?</div>
     <div class="row center"><button class="btn primary big" id="gOk">Next: draw the winner</button></div>
+  </div>
+</div>
+
+<!-- A break between the draws -->
+<div class="overlay" id="breakModal" hidden>
+  <div class="dialog winner-card" role="dialog" aria-modal="true" aria-labelledby="bName">
+    <div class="w-ribbon">Break</div>
+    <div class="w-name" id="bName"></div>
+    <div class="w-branch" id="bNext"></div>
+    <div class="row center"><button class="btn" data-close>Close</button><button class="btn primary big" id="bOk">Next draw</button></div>
+  </div>
+</div>
+
+<!-- Set up: the prizes and the order of the draws -->
+<div class="overlay" id="planModal" hidden>
+  <div class="dialog xwide" role="dialog" aria-modal="true" aria-labelledby="planTitle">
+    <div class="plan-top"><h2 id="planTitle">Set up the draws</h2><button class="btn small" id="addDrawBtn">+ Add draw</button><button class="btn small" id="addBreakBtn">+ Add break</button></div>
+    <div class="plan-row head" id="planHead" aria-hidden="true"><span></span><span>Prize</span><span>Gift</span><span>Who</span><span>Winners</span><span></span></div>
+    <div id="planList"></div>
+    <div class="plan-empty" id="planEmpty"><p>No draws yet. Start with a ready list of 10 prizes, add them one by one, or load an Excel file with the headings Prize, Gift, Who and Winners.</p><button class="btn primary" id="planStartBtn">Start with 10 prizes</button></div>
+    <p class="privacy" id="planNote">Saved by itself, only in this browser on this computer. For another computer: press "Save a copy" here, then "Load from Excel" there.</p>
+    <div class="row">
+      <button class="btn small" id="planLoadBtn">Load from Excel</button><input type="file" id="planFile" accept=".xlsx,.xlsm,.csv,.tsv,.txt" hidden>
+      <button class="btn small" id="planSaveBtn">Save a copy</button><button class="btn small" id="planClearBtn">Clear list</button>
+      <span class="grow"></span><button class="btn primary" id="planDone" data-close>Done</button>
+    </div>
   </div>
 </div>
 
@@ -742,7 +823,7 @@ const THEMES = {
     snow: '#ffffff', sep: 'rgba(70,35,8,.55)', sepFew: 'rgba(60,25,10,.28)',
     gifts: [['#c62a36', '#f2d27a'], ['#1d7a47', '#f2d27a'], ['#f4ecd8', '#c62a36'], ['#8e1f2d', '#f6e6b4'], ['#145a39', '#e8473f'], ['#e2b44f', '#8e1f2d']],
     balls: ['#c62a36', '#1d7a47', '#d9a63c', '#2f6fb0'],
-    foil: ['#fff2c6', '#e2b44f', '#9c6d1f'], foilInk: '#4a2e06'
+    foil: ['#fff2c6', '#e2b44f', '#9c6d1f'], foilInk: '#4a2e06', board: ['#24406b', '#0c1830'], arms: '#d4283a'
   },
   winter: {
     wheel: [{ bg: '#2f6fb0', fg: '#ffffff' }, { bg: '#ffffff', fg: '#16324f' }, { bg: '#9cc7ec', fg: '#16324f' }, { bg: '#16324f', fg: '#ffffff' }, { bg: '#dbe7f3', fg: '#16324f' }, { bg: '#b3263a', fg: '#ffffff' }],
@@ -751,7 +832,7 @@ const THEMES = {
     snow: '#8fb3d9', sep: 'rgba(22,50,79,.45)', sepFew: 'rgba(22,50,79,.25)',
     gifts: [['#2f6fb0', '#ffffff'], ['#ffffff', '#b3263a'], ['#9cc7ec', '#16324f'], ['#16324f', '#c9d6e2'], ['#dbe7f3', '#2f6fb0'], ['#b3263a', '#ffffff']],
     balls: ['#2f6fb0', '#b3263a', '#16324f', '#5aa0e0'],
-    foil: ['#ffffff', '#c3d0dd', '#7f93a8'], foilInk: '#2b4560'
+    foil: ['#ffffff', '#c3d0dd', '#7f93a8'], foilInk: '#2b4560', board: ['#1d426b', '#0b1d33'], arms: '#b3263a'
   },
   candy: {
     wheel: [{ bg: '#d4283a', fg: '#ffffff' }, { bg: '#ffffff', fg: '#b0142a' }, { bg: '#1f9d55', fg: '#ffffff' }, { bg: '#ffe08a', fg: '#7a0d18' }, { bg: '#a3121f', fg: '#ffffff' }, { bg: '#f7efe6', fg: '#157a42' }],
@@ -760,7 +841,7 @@ const THEMES = {
     snow: '#ffffff', sep: 'rgba(90,6,14,.5)', sepFew: 'rgba(90,6,14,.3)',
     gifts: [['#ffffff', '#d4283a'], ['#1f9d55', '#ffffff'], ['#ffe08a', '#d4283a'], ['#7a0d18', '#ffe08a'], ['#f7efe6', '#1f9d55'], ['#157a42', '#ffe08a']],
     balls: ['#1f9d55', '#e0a800', '#2f6fb0', '#7a0d18'],
-    foil: ['#fff3c4', '#eec35a', '#b07f22'], foilInk: '#7a0d18'
+    foil: ['#fff3c4', '#eec35a', '#b07f22'], foilInk: '#7a0d18', board: ['#12633a', '#062c19'], arms: '#d4283a'
   },
   wa: {
     wheel: [{ bg: '#b8202a', fg: '#fffaf0' }, { bg: '#f6eedc', fg: '#1f1a16' }, { bg: '#2e4a7a', fg: '#fffaf0' }, { bg: '#c9a24a', fg: '#1f1a16' }, { bg: '#2a2420', fg: '#f6eedc' }, { bg: '#5b7a3a', fg: '#fffaf0' }],
@@ -769,7 +850,7 @@ const THEMES = {
     snow: '#9aa8b8', sep: 'rgba(20,16,12,.55)', sepFew: 'rgba(20,16,12,.3)',
     gifts: [['#b8202a', '#c9a24a'], ['#2e4a7a', '#f6eedc'], ['#f6eedc', '#b8202a'], ['#2a2420', '#c9a24a'], ['#5b7a3a', '#f6eedc'], ['#c9a24a', '#b8202a']],
     balls: ['#b8202a', '#2e4a7a', '#c9a24a', '#5b7a3a'],
-    foil: ['#fbecc0', '#d6b257', '#8a6a24'], foilInk: '#2a2420'
+    foil: ['#fbecc0', '#d6b257', '#8a6a24'], foilInk: '#2a2420', board: ['#3a302a', '#15100d'], arms: '#b8202a'
   }
 };
 let theme = 'gold', T = THEMES.gold, COLORS = T.wheel, COLORS_ALT = [];
@@ -777,7 +858,7 @@ let theme = 'gold', T = THEMES.gold, COLORS = T.wheel, COLORS_ALT = [];
 const $ = (s) => document.querySelector(s);
 
 function defaults() {
-  return { v: 1, names: [], results: [], groups: {}, source: '', settings: { spin: 'normal', snow: true, sound: true, theme: 'gold', game: 'wheel', mode: 'all', chance: 'staff', noRepeat: false } };
+  return { v: 1, names: [], results: [], groups: {}, plan: [], planAt: '', source: '', settings: { spin: 'normal', snow: true, sound: true, theme: 'gold', game: 'wheel', mode: 'all', slices: 'same', noRepeat: false } };
 }
 function load() {
   try {
@@ -786,7 +867,9 @@ function load() {
       const s = JSON.parse(raw);
       if (s && s.v === 1 && Array.isArray(s.names) && Array.isArray(s.results)) {
         s.settings = Object.assign(defaults().settings, s.settings || {});
+        delete s.settings.chance;                // the old setting: slices are the same size now, unless changed in Settings
         s.groups = s.groups || {};
+        if (!Array.isArray(s.plan)) { s.plan = []; s.planAt = ''; }
         if (s.source === 'practice') s.names.forEach((p, i) => { if (!p.nat) Object.assign(p, practiceInfo(i)); });
         return s;
       }
@@ -833,7 +916,7 @@ const winnersCount = () => state.results.filter(r => r.status === 'won').length;
 const MODES = {
   all:    { tab: 'All staff' },
   nat:    { tab: 'By nationality', field: 'nat',    one: 'nationality', many: 'nationalities', title: 'Nationality', ask: 'Which nationality?', btn: 'Spin for the nationality', busy: 'Spinning…' },
-  gender: { tab: 'By gender',      field: 'gender', one: 'gender',      many: 'genders',       title: 'Gender',      ask: 'Male or female?',    btn: 'Throw the ball',           busy: 'The ball is in the air…' },
+  gender: { tab: 'By gender',      field: 'gender', one: 'gender',      many: 'genders',       title: 'Gender',      ask: 'Male or female?',    btn: 'Drop the ball',            busy: 'The ball is falling…' },
   branch: { tab: 'By branch',      field: 'branch', one: 'branch',      many: 'branches',      title: 'Branch',      ask: 'Which branch?',      btn: 'Spin for the branch',      busy: 'Spinning…' }
 };
 let mode = 'all';
@@ -844,10 +927,11 @@ const inGroup = (list) => { const g = group(); return g ? list.filter(p => p[MOD
 function wheelEntries() { return inGroup(everyoneLeft()); }                    // the people who can win now
 const pool = () => inGroup(state.names);                                       // the same, with the people already drawn
 const staffText = (n) => n + (n === 1 ? ' staff member' : ' staff');
+const bySize = () => state.settings.slices === 'staff';                        // normally every nationality, gender and branch has the same size
 function groupItems() {                                                        // what is on the step 1 wheel (or on the two gift boxes)
   const f = MODES[mode].field, all = new Map();
   for (const p of everyoneLeft()) if (p[f]) all.set(p[f], (all.get(p[f]) || 0) + 1);
-  let items = [...all].map(([label, count]) => ({ id: label, name: label, branch: staffText(count), count, w: state.settings.chance === 'same' ? 1 : count }));
+  let items = [...all].map(([label, count]) => ({ id: label, name: label, branch: staffText(count), count, w: bySize() ? count : 1 }));
   if (state.settings.noRepeat) {
     const wins = new Map();
     for (const r of state.results) if (r.status === 'won' && r.mode === mode) wins.set(r.group, (wins.get(r.group) || 0) + 1);
@@ -859,7 +943,7 @@ function groupItems() {                                                        /
   while (items.length) { mixed.push(items.shift()); if (items.length) mixed.push(items.pop()); }
   return mixed;
 }
-function pickWeighted(items) {                                                 // weight = number of staff: every person has the same chance
+function pickWeighted(items) {                                                 // weight 1 = every group has the same chance; weight = number of staff when that is set
   let x = randomInt(items.reduce((a, it) => a + it.w, 0));
   for (let i = 0; i < items.length; i++) { x -= items[i].w; if (x < 0) return i; }
   return items.length - 1;
@@ -1023,6 +1107,11 @@ function setReadout(label, name, branch, winner) {
 function idleReadout() {
   const n = wheelEntries().length;
   if (!state.names.length) setReadout('Welcome', 'Add your staff names', 'Press "Names" at the top');
+  else if (planOver()) {
+    const it = planItem(), won = state.results.filter(r => r.plan === it.id && r.status === 'won').map(r => r.name), next = planNext(1);
+    setReadout(it.type === 'break' ? 'Break' : planTitle(it) + (won.length === 1 ? ' · Winner' : ' · Winners'), it.type === 'break' ? it.gift || 'Break' : won.length > 2 ? won.length + ' winners' : won.join(' and '),
+      next ? 'Press "Next: ' + planTitle(next) + '" or the Space key' : 'That was the last prize');
+  }
   else if (!n) setReadout('All names drawn', 'Everyone has been drawn', 'Settings → Start over to draw again');
   else if (stage() === 'group') {
     setReadout('Step 1 · ' + MODES[mode].title, MODES[mode].ask, 'Press "' + MODES[mode].btn + '" or the Space key');
@@ -1060,7 +1149,7 @@ function renderWinners() {
     if (r.status === 'absent') li.className = 'absent';
     const no = document.createElement('span'); no.className = 'no'; no.textContent = r.status === 'won' ? '#' + r.no : '—';
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.name;
-    const sm = document.createElement('small'); sm.textContent = r.status === 'absent' ? 'Not here' : subLine(r, true); nm.appendChild(sm);
+    const sm = document.createElement('small'); sm.textContent = [prizeOf(r).prize, r.status === 'absent' ? 'Not here' : subLine(r, true)].filter(Boolean).join(' · '); nm.appendChild(sm);
     const tm = document.createElement('time'); tm.textContent = fmtTime(r.time);
     li.append(no, nm, tm); list.appendChild(li);
   }
@@ -1078,15 +1167,17 @@ function updateCounts() {
   $('#countLine').append(b, document.createTextNode(step1 ? (mode === 'gender' ? ' staff in this draw' : ' ' + (n === 1 ? MODES[mode].one : MODES[mode].many) + ' · ' + staffText(staff))
     : (group() ? ' ' + groupStaff(group()).replace(/ staff$/, '') : '') + (n === 1 ? ' name' : ' names') + ' in the wheel'));
   updateTabs();
-  $('#nextLine').textContent = n ? 'Next: Winner #' + (winnersCount() + 1) : '';
+  $('#nextLine').textContent = planItem() ? planLine() : n ? 'Next: Winner #' + (winnersCount() + 1) : '';
+  updatePrize();
   $('#namesCount').textContent = state.names.length;
   $('#practiceChip').hidden = state.source !== 'practice';
   const spinBtn = $('#spinBtn'), G = step1 ? MODES[mode] : GAMES[game];
   if (!state.names.length) { spinBtn.textContent = 'Add staff names'; spinBtn.disabled = false; }
   else if (game === 'scratch' && scratchGame.loaded) { spinBtn.textContent = 'Reveal the card'; spinBtn.disabled = false; }
+  else if (planOver()) { const next = planNext(1); spinBtn.textContent = next ? 'Next: ' + planTitle(next) : 'All prizes are drawn'; spinBtn.disabled = !next; }
   else if (!n) { spinBtn.textContent = 'Everyone has been drawn'; spinBtn.disabled = true; }
   else { spinBtn.textContent = spinning ? G.busy : G.btn; spinBtn.disabled = spinning; }
-  $('#hubBtn').disabled = spinning || !n;
+  $('#hubBtn').disabled = spinning || !n || planOver();
   $('#numbersBtn').disabled = !state.names.length;
 }
 function updateTabs() {
@@ -1103,11 +1194,11 @@ function updateTabs() {
   }
   // only say "same chance" when it is true for the way the draw is set now
   const st = state.settings, all = !two || state.names.every(p => p[MODES[mode].field]);
-  $('#fairLine').textContent = !two || (all && st.chance === 'staff' && !st.noRepeat) ? 'Every person has the same chance'
-    : st.chance === 'same' ? 'Every ' + MODES[mode].one + ' has the same chance' : 'Every draw is random';
+  $('#fairLine').textContent = !two || (all && bySize() && !st.noRepeat) ? 'Every person has the same chance'
+    : !bySize() && !st.noRepeat ? 'Every ' + MODES[mode].one + ' has the same chance' : 'Every draw is random';
 }
 /* what is on the screen: step 1 is always the wheel (gender: the ball), step 2 is the chosen game */
-const active = () => (stage() === 'group' ? (mode === 'gender' ? 'throw' : 'wheel') : game);
+const active = () => (stage() === 'group' ? (mode === 'gender' ? 'drop' : 'wheel') : game);
 function showView() {
   const a = active();
   document.body.dataset.game = a;
@@ -1127,6 +1218,182 @@ async function backToStep1() {
   if (!g || spinning) return;
   if (!await askConfirm(`Draw the ${MODES[mode].one} again?`, `${g} was drawn and has no winner yet. This goes back to step 1.`, 'Back to step 1')) return;
   delete state.groups[mode]; save(); refreshAll(); idleReadout();
+}
+
+let pendingRec = null;                         // the winner on the screen now, until "Congratulations!" or "Not here"
+
+/* ================= set up: the prizes and the order of the draws =================
+   Each draw: prize, gift, who (a tab) and number of winners; a break is only a text.
+   "Next draw" opens the next one with the right tab. Without a list everything works as before. */
+let extra = false;                             // "One more winner": draw again for a prize that is already done
+const planItem = () => state.plan.find(x => x.id === state.planAt) || null;
+const planTitle = (it) => (it.type === 'break' ? 'Break' : it.prize || 'Draw ' + (state.plan.filter(x => x.type === 'draw').indexOf(it) + 1));
+const planNext = (d) => state.plan[state.plan.indexOf(planItem()) + d] || null;
+const wonOf = (it) => state.results.filter(r => r.plan === it.id && r.status === 'won').length;
+const prizeOf = (r) => state.plan.find(x => x.id === r.plan) || { prize: r.prize || '', gift: r.gift || '' };
+function planOver() {                          // a break, or a prize with all its winners: the next press goes on
+  const it = planItem();
+  return !!it && !spinning && !pendingRec && (it.type === 'break' || (!extra && !group() && wonOf(it) >= it.count));
+}
+function planLine() {
+  const it = planItem(); if (!it || it.type === 'break') return '';
+  const draws = state.plan.filter(x => x.type === 'draw');
+  return (it.count > 1 ? `Winner ${Math.min(it.count, wonOf(it) + 1)} of ${it.count} · ` : '') + `Draw ${draws.indexOf(it) + 1} of ${draws.length}`;
+}
+function updatePrize() {
+  const it = planItem(), bar = $('#prizeBar');
+  bar.hidden = !it; document.body.classList.toggle('has-plan', !!it);
+  if (!it) return;
+  const over = planOver();
+  $('#prizeName').textContent = planTitle(it); $('#prizeGift').textContent = it.gift;
+  $('#prevPrizeBtn').disabled = !planNext(-1); $('#nextPrizeBtn').disabled = !planNext(1);
+  $('#oneMoreBtn').hidden = !over || it.type === 'break' || !wheelEntries().length;
+  bar.classList.toggle('over', over);
+}
+function planGo(it, show) {                    // open this draw; a group drawn in step 1 waits with its own prize
+  if (spinning || !it) return;
+  const old = planItem();
+  if (old !== it) {
+    if (old) { if (Object.keys(state.groups).length) old.hold = state.groups; else delete old.hold; }
+    state.groups = it.hold || {}; delete it.hold;
+  }
+  state.planAt = it.id; extra = false;
+  if (it.type === 'draw' && state.names.length) {
+    if (hasInfo(it.mode)) mode = state.settings.mode = it.mode;
+    else toast(`Your list has no ${MODES[it.mode].one}. Add that column in "Names".`);
+  }
+  save(); refreshAll(); idleReadout();
+  if (it.type === 'break' && show) openBreak(it);
+}
+function planMove(d) { if (!modalStack.length) planGo(planNext(d), d > 0); }
+function planReset() {                         // a new night: back to the first prize
+  for (const it of state.plan) delete it.hold;
+  state.planAt = ''; if (state.plan.length) planGo(state.plan[0]);
+}
+function openBreak(it) {
+  const next = planNext(1), text = it.gift || 'We will be right back';
+  $('#bName').textContent = text; $('#bName').style.setProperty('--k', nameK(text, 20, 0.4));
+  $('#bNext').textContent = next ? 'Next: ' + [planTitle(next), next.gift].filter(Boolean).join(' · ') : '';
+  $('#bOk').hidden = !next;
+  openModal($('#breakModal'), next ? '#bOk' : '[data-close]');
+}
+
+/* the window */
+const ordinal = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const planId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const newDraw = (prize, gift, m, count) => ({ id: planId(), type: 'draw', prize: prize || '', gift: gift || '', mode: MODES[m] ? m : 'all', count: Math.max(1, Math.min(99, Math.round(Number(count)) || 1)) });
+const newBreak = (text) => ({ id: planId(), type: 'break', prize: '', gift: text || '' });
+const readyList = () => [[10, 'all'], [9, 'gender'], [8, 'branch'], [7, 'nat'], 0, [6, 'gender'], [5, 'branch'], [4, 'nat'], 0, [3, 'all'], [2, 'all'], 0, [1, 'all']]
+  .map(x => (x ? newDraw(ordinal(x[0]) + ' prize', '', x[1]) : newBreak('Commercial break')));
+let planWas = '';
+function openPlan() {
+  if (spinning) return;
+  const it = planItem(); planWas = it ? it.id + it.mode : '';
+  renderPlan(); openModal($('#planModal'), state.plan.length ? '#planDone' : '#planStartBtn');
+}
+function planClosed() {                        // show the changes on the live screen
+  const it = planItem();
+  if (!it && state.plan.length) planGo(state.plan.find(x => x.type === 'break' || wonOf(x) < x.count) || state.plan[0]);
+  else if (it && it.id + it.mode !== planWas) planGo(it);
+  else { refreshAll(); idleReadout(); }
+}
+const ICON = {
+  handle: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="5.5" r="1.7"/><circle cx="15" cy="5.5" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18.5" r="1.7"/><circle cx="15" cy="18.5" r="1.7"/></svg>',
+  del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
+};
+function keepPrizes(list) { for (const r of list) { const p = prizeOf(r); r.prize = p.prize; r.gift = p.gift; } }     // winners remember their prize when it leaves the list
+function planRow(it) {
+  const row = document.createElement('div');
+  row.className = 'plan-row' + (it.type === 'break' ? ' break' : '') + (it.id === state.planAt ? ' now' : ''); row.dataset.id = it.id;
+  const btn = (cls, label) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = ICON[cls]; b.title = label; b.setAttribute('aria-label', label); return b; };
+  const field = (cls, key, label, hint) => {
+    const f = document.createElement('input'); f.className = cls; f.value = it[key]; f.placeholder = hint; f.maxLength = 90; f.setAttribute('aria-label', label);
+    f.addEventListener('input', () => { it[key] = f.value; save(); }); return f;
+  };
+  const handle = btn('handle', 'Drag to move (or use the arrow keys)'), del = btn('del', 'Delete');
+  handle.addEventListener('pointerdown', (e) => dragRow(e, row));
+  handle.addEventListener('keydown', (e) => {
+    const up = e.key === 'ArrowUp', other = up ? row.previousElementSibling : e.key === 'ArrowDown' ? row.nextElementSibling : null; if (!other) return;
+    e.preventDefault(); if (up) row.after(other); else row.before(other); keepOrder();
+  });
+  del.addEventListener('click', async () => {
+    const won = it.type === 'draw' ? wonOf(it) : 0;
+    if (won && !await askConfirm(`Delete ${planTitle(it)}?`, 'It already has a winner. The winner stays in the winners list.', 'Delete', true)) return;
+    keepPrizes(state.results.filter(r => r.plan === it.id));
+    state.plan.splice(state.plan.indexOf(it), 1);
+    if (state.planAt === it.id) { state.planAt = ''; state.groups = {}; }
+    save(); renderPlan();
+  });
+  if (it.type === 'break') { row.append(handle, field('f-text', 'gift', 'Break', 'Break: for example a commercial'), del); return row; }
+  const who = document.createElement('select'); who.className = 'f-who'; who.setAttribute('aria-label', 'Who');
+  for (const m in MODES) { const o = document.createElement('option'); o.value = m; o.textContent = MODES[m].tab; who.appendChild(o); }
+  who.value = it.mode; who.addEventListener('change', () => { it.mode = who.value; delete it.hold; save(); });
+  const num = document.createElement('input'); num.className = 'f-count'; num.type = 'number'; num.min = 1; num.max = 99; num.value = it.count; num.setAttribute('aria-label', 'Winners');
+  num.addEventListener('input', () => { const v = Number(num.value); if (Number.isInteger(v) && v >= 1 && v <= 99) { it.count = v; save(); } });
+  num.addEventListener('change', () => { num.value = it.count; });
+  row.append(handle, field('f-prize', 'prize', 'Prize', 'Prize'), field('f-gift', 'gift', 'Gift', 'Type the gift'), who, num, del);
+  return row;
+}
+function renderPlan() {
+  const any = state.plan.length > 0;
+  $('#planList').replaceChildren(...state.plan.map(planRow));
+  $('#planHead').hidden = $('#planNote').hidden = !any; $('#planEmpty').hidden = any;
+  $('#planSaveBtn').hidden = $('#planClearBtn').hidden = !any;
+}
+function keepOrder() { const ids = [...$('#planList').children].map(r => r.dataset.id); state.plan.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)); save(); }
+function dragRow(e, row) {                     // the other rows step aside, the row in the hand stays in the page
+  if (e.button) return;
+  e.preventDefault(); row.classList.add('drag');
+  const box = $('#planModal .dialog'), mid = (o) => { const b = o.getBoundingClientRect(); return b.top + b.height / 2; };
+  const move = (ev) => {
+    for (let o; (o = row.previousElementSibling) && ev.clientY < mid(o);) row.after(o);
+    for (let o; (o = row.nextElementSibling) && ev.clientY > mid(o);) row.before(o);
+    const b = box.getBoundingClientRect(); box.scrollTop += ev.clientY > b.bottom - 50 ? 12 : ev.clientY < b.top + 50 ? -12 : 0;
+  };
+  const up = () => { row.classList.remove('drag'); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); keepOrder(); };
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+}
+function addPlan(it) {
+  state.plan.push(it); save(); renderPlan();
+  const row = $('#planList').lastElementChild; row.scrollIntoView({ block: 'nearest' }); row.querySelector(it.type === 'break' ? '.f-text' : it.prize ? '.f-gift' : '.f-prize').focus();
+}
+function addDraw() {                           // after "6th prize" comes "5th prize"
+  const last = state.plan.filter(x => x.type === 'draw').pop(), m = last && /^(\d+)(st|nd|rd|th)\b(.*)$/i.exec(last.prize.trim());
+  addPlan(newDraw(!last ? '10th prize' : m && +m[1] > 1 ? ordinal(+m[1] - 1) + m[3] : '', '', 'all', 1));
+}
+/* Excel: headings Prize, Gift, Who, Winners (or Prize, Prize Description, 1st Roulette). A row with only one text is a break. */
+function parsePlan(rows) {
+  const clean = rows.map(r => r.map(x => String(x == null ? '' : x).trim())), isPrize = (x) => /^(prize|draw)s?$/i.test(x);
+  const at = clean.slice(0, 15).findIndex(r => r.some(isPrize) && r.filter(Boolean).length > 1); if (at < 0) return [];
+  const h = clean[at], used = [h.findIndex(isPrize)], col = { prize: used[0] };
+  for (const [k, re] of [['gift', /gift|descri|item/i], ['count', /winners|how many|qty|quantity|number/i], ['who', /who|roulette|staff|group|from/i]]) { col[k] = h.findIndex((x, i) => re.test(x) && !used.includes(i)); used.push(col[k]); }
+  const get = (r, k) => (col[k] >= 0 ? r[col[k]] || '' : '');
+  return clean.slice(at + 1).filter(r => r.some(Boolean)).map(r => {
+    const filled = r.filter(Boolean), who = get(r, 'who'), prize = get(r, 'prize');
+    if (/^break$/i.test(who) || /^break$/i.test(prize)) return newBreak(get(r, 'gift'));
+    if (new Set(filled).size === 1 && !/^\d+(st|nd|rd|th)?( prize)?$/i.test(filled[0])) return newBreak(filled[0]);
+    return newDraw(/^\d+(st|nd|rd|th)$/i.test(prize) ? prize + ' prize' : prize, get(r, 'gift'), /gender|male/i.test(who) ? 'gender' : /branch/i.test(who) ? 'branch' : /national/i.test(who) ? 'nat' : 'all', get(r, 'count'));
+  });
+}
+const drawsText = (list) => { const n = list.filter(x => x.type === 'draw').length; return n + (n === 1 ? ' draw' : ' draws'); };
+async function loadPlan(file) {
+  let list = [];
+  try {
+    if (file.size > 5e6) throw new Error('too big');
+    const sheets = /\.xls[xm]$/i.test(file.name) ? (await readXlsx(await file.arrayBuffer())).map(s => s.rows) : [readCsv((await file.text()).replace(/^\uFEFF/, ''))];
+    for (const rows of sheets) { list = parsePlan(rows); if (list.length) break; }
+  } catch (e) { toast('This file could not be read. Save it in Excel as .xlsx and try again.'); return; }
+  if (!list.length) { toast('No prizes found. The file needs the headings Prize, Gift, Who, Winners.'); return; }
+  if (state.plan.length && !await askConfirm('Replace this list?', `The file has ${drawsText(list)}. They replace the list you have now. The winners list stays.`, 'Replace')) return;
+  keepPrizes(state.results);
+  state.plan = list; state.planAt = ''; state.groups = {}; save(); renderPlan();
+  toast(drawsText(list) + ' loaded');
+}
+function savePlan() { saveCsv([['Prize', 'Gift', 'Who', 'Winners'], ...state.plan.map(x => (x.type === 'break' ? ['Break', x.gift, 'Break', ''] : [x.prize, x.gift, MODES[x.mode].tab, x.count]))], 'christmas-raffle-set-up'); }
+async function clearPlan() {
+  if (!await askConfirm('Clear the list?', 'All draws and breaks in this list are deleted. The winners list stays.', 'Clear list', true)) return;
+  keepPrizes(state.results);
+  state.plan = []; state.planAt = ''; save(); renderPlan();
 }
 
 /* ================= spin ================= */
@@ -1158,6 +1425,7 @@ function play() {
   if (game === 'scratch' && scratchGame.loaded) { scratchGame.autoReveal(); return; }
   if (spinning) return;
   if (!state.names.length) { openNames(); return; }
+  if (planOver()) { if (planNext(1)) planMove(1); else toast('That was the last prize'); return; }
   if (stage() === 'group') { playGroup(); return; }
   const list = wheelEntries();
   const n = list.length;
@@ -1198,7 +1466,7 @@ function playGroup() {                         // step 1: which nationality, gen
     state.groups[mode] = items[pick].id; save();
     setReadout(M.title, items[pick].name, items[pick].branch, true);
     renderWinners(); updateCounts();
-    $('#gLabel').textContent = M.title;
+    const it = planItem(); $('#gLabel').textContent = it && it.type === 'draw' ? planTitle(it) : M.title;
     $('#gName').textContent = items[pick].name; $('#gName').style.setProperty('--k', nameK(items[pick].name, 18, 0.45));
     $('#gSub').textContent = items[pick].count === 1 ? 'Only 1 staff member in the next draw' : items[pick].count + ' staff in the next draw';
     openModal($('#groupModal'), '#gOk');
@@ -1665,180 +1933,265 @@ const scratchGame = (() => {
   return { view, render, enter: render, resize, run, autoReveal, get loaded() { return loaded; } };
 })();
 
-/* ---------- 6. ball throw (By gender): a ball bounces on two gift boxes and falls into one ----------
-   The box is already picked fairly by playGroup(); the bounces before it are only for show. */
-const throwGame = (() => {
-  const view = $('#throwView'), cv = $('#throwCv'), c = cv.getContext('2d');
+/* ---------- 6. ball drop (By gender): like a pinball board. A ball falls through pins, star bumpers and
+   turning arms into the Male or the Female box. playGroup() has already picked the side fairly. The ball really
+   falls and bounces; if that way ends in the other box it is shown as in a mirror, so it is as real on both sides. */
+const dropGame = (() => {
+  const view = $('#dropView'), cv = $('#dropCv'), c = cv.getContext('2d'), still = document.createElement('canvas');
   const SIDES = ['Male', 'Female'];
-  let W = 0, H = 0, g = null, running = false, segs = null, t0 = 0, speed = 1, seg = -1, finish = null;
-  let ball = { x: 0, y: 0, k: 1, rot: 0 }, trail = [], sparks = [], hitAt = [-1e9, -1e9], lit = -1, open = -1, openAt = 0, inside = false, lastTick = 0, items = [];
+  /* the board, in board widths (1 = the whole width, A = its height). Left and right are mirror images,
+     so the way to one box can be turned around into an equally real way to the other box. */
+  const R = 0.029, PIN = 0.0105, POST = 0.013, ARM = 0.0085;
+  function board(A) {
+    const boxH = 0.235, top = A - boxH, y0 = 0.175, y1 = top - 0.075, at = (f) => y0 + (y1 - y0) * f, b = { A, boxH, top, pins: [], bumps: [], spins: [], rails: [], post: top - 0.045 };
+    const two = (list, x, f, o) => { list.push(Object.assign({ x, y: at(f) }, o)); if (x !== 0.5) list.push(Object.assign({ x: 1 - x, y: at(f) }, o, o && o.dir ? { dir: -o.dir } : null)); };
+    for (const [x, f] of [[0.39, 0], [0.25, 0], [0.11, 0], [0.5, 0.02], [0.18, 0.2], [0.07, 0.2], [0.07, 0.41], [0.2, 0.38], [0.41, 0.6], [0.31, 0.56], [0.5, 0.62], [0.385, 0.79], [0.07, 0.88], [0.295, 0.86], [0.18, 0.96], [0.385, 1.02], [0.07, 1.06]]) two(b.pins, x, f);
+    two(b.bumps, 0.32, 0.27, { r: 0.05, kick: 0.2 });
+    two(b.bumps, 0.5, 0.9, { r: 0.052, kick: 0.34 });
+    two(b.spins, 0.5, 0.33, { len: 0.062, dir: 1, w: 2.6 });
+    two(b.spins, 0.18, 0.67, { len: 0.062, dir: 1, w: 2.2 });
+    return b;
+  }
+  function drop(b, G, x0, rnd, max) {            // real falling and bouncing, 400 small steps a second
+    const dt = 1 / 400, path = [], hits = []; let x = x0, y = 0.085, vx = (rnd() - 0.5) * 0.12, vy = 0, t = 0, k = 0;
+    const back = (nx, ny, e, ux, uy) => {        // bounce off something that moves with speed u
+      const n = (vx - ux) * nx + (vy - uy) * ny; if (n >= 0) return 0;
+      vx -= (1 + e) * n * nx; vy -= (1 + e) * n * ny; return -n;
+    };
+    const hit = (type, i, v) => { if (v > 0.05) hits.push({ t, type, i, v, x, y }); };
+    const seg = (x1, y1, x2, y2, r, e, f) => {   // a thick line
+      const dx = x2 - x1, dy = y2 - y1, u = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy))), px = x1 + u * dx, py = y1 + u * dy;
+      let nx = x - px, ny = y - py; const d = Math.hypot(nx, ny); if (d >= r + R || !d) return 0;
+      nx /= d; ny /= d; x = px + nx * (r + R); y = py + ny * (r + R);
+      const [ux, uy] = f ? f(px, py) : [0, 0]; return back(nx, ny, e, ux, uy);
+    };
+    while (t < max) {
+      vy += G * dt; const s = Math.hypot(vx, vy), lim = 1.9 * Math.sqrt(G); if (s > lim) { vx *= lim / s; vy *= lim / s; }
+      x += vx * dt; y += vy * dt; t += dt;
+      if (x < R) { x = R; if (vx < 0) { hit('wall', 0, -vx); vx = -vx * 0.6; } }
+      if (x > 1 - R) { x = 1 - R; if (vx > 0) { hit('wall', 1, vx); vx = -vx * 0.6; } }
+      if (y < R + 0.02 && vy < 0) { y = R + 0.02; vy = -vy * 0.4; }
+      b.pins.forEach((p, i) => {
+        let nx = x - p.x, ny = y - p.y; const d = Math.hypot(nx, ny), m = R + PIN; if (d >= m || !d) return;
+        nx /= d; ny /= d; x = p.x + nx * m; y = p.y + ny * m;
+        const v = back(nx, ny, 0.52, 0, 0); if (v) { const j = (rnd() - 0.5) * 0.22 * Math.sqrt(G); vx += -ny * j; vy += nx * j; hit('pin', i, v); }
+      });
+      b.bumps.forEach((p, i) => {
+        let nx = x - p.x, ny = y - p.y; const d = Math.hypot(nx, ny), m = R + p.r; if (d >= m || !d) return;
+        nx /= d; ny /= d; x = p.x + nx * m; y = p.y + ny * m; const v = back(nx, ny, 0.5, 0, 0); if (!v) return;
+        const a = (rnd() - 0.5) * 0.5, c = Math.cos(a), q = Math.sin(a), kx = nx * c - ny * q, ky = nx * q + ny * c, want = Math.sqrt(2 * G * p.kick) * (0.75 + 0.4 * rnd()), now = vx * kx + vy * ky;
+        if (now < want) { vx += kx * (want - now); vy += ky * (want - now); } hit('bump', i, want);
+      });
+      b.spins.forEach((p, i) => {
+        if (Math.hypot(x - p.x, y - p.y) > p.len + ARM + R) return;
+        const w = p.dir * p.w; for (let q = 0; q < 2; q++) {
+          const a = w * t + q * Math.PI / 2, c = Math.cos(a) * p.len, z = Math.sin(a) * p.len;
+          const v = seg(p.x - c, p.y - z, p.x + c, p.y + z, ARM, 0.45, (px, py) => [-w * (py - p.y), w * (px - p.x)]); if (v) hit('spin', i, v);
+        }
+      });
+      const v = seg(0.5, b.post, 0.5, b.A, POST, 0.5); if (v) hit('post', 0, v);
+      if (++k % 4 === 0) path.push(x, y);        // 100 places a second
+      if (y > b.top + 0.1) return { path, hits, t, side: x < 0.5 ? 0 : 1 };
+    }
+    return null;                                 // it got stuck: not used
+  }
+
+  let W = 0, H = 0, S = 0, ox = 0, oy = 0, b = null, made = null, items = [], running = false;
+  let act = 'rest', t0 = 0, speed = 1, want = 0, goal = 0, finish = null, way = null, best = null, tries = 0, e0 = 0, from = 0.5, turn0 = 0;
+  let ball = { x: 0.5, y: 0.085, rot: 0 }, trail = [], sparks = [], glow = new Map(), nextHit = 0, lastTick = 0, side = -1, won = -1, wonAt = 0, asked = false;
+  const FR = 0.034;                              // the gold frame around the board
+  const px = (x) => ox + x * S, py = (y) => oy + y * S;
   function size() {
-    const b = cv.getBoundingClientRect(); if (!b.width || !b.height) return false;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(b.width * dpr), h = Math.round(b.height * dpr);
-    if (segs) return true;                      // never change the size while the ball is in the air
-    if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; layout(); rest(); }
+    const q = cv.getBoundingClientRect(); if (!q.width || !q.height) return false;
+    if (finish) return true;                     // never change the size while the ball is falling
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(q.width * dpr), h = Math.round(q.height * dpr);
+    if (w !== W || h !== H) {
+      W = cv.width = still.width = w; H = cv.height = still.height = h; made = null;
+      S = Math.min(W * 0.985 / (1 + 2 * FR), H * 0.985 / (0.98 + 2 * FR));
+      const A = Math.min(1.22, H * 0.985 / S - 2 * FR); b = board(A);
+      ox = (W - S) / 2; oy = (H - A * S) / 2;
+    }
     return true;
   }
-  function layout() {
-    const bw = Math.min(W * 0.35, H * 0.5), bh = bw * 0.74, lid = bw * 0.17, ground = H * 0.93, top = ground - bh, off = bw * 0.7;
-    const lidTop = top - lid * 0.72, r = bw * 0.135;
-    g = { bw, bh, lid, ground, top, lidTop, r, cx: [W / 2 - off, W / 2 + off], post: lidTop - lid * 0.55, hop: Math.max(r * 2, lidTop - r * 2 - H * 0.03) };
-  }
-  function rest() { ball = { x: W / 2, y: g.ground - g.r * 1.5, k: 1.7, rot: 0 }; trail = []; }
-  function render() {                           // ready: both lids closed, the ball waits in front
-    if (segs) return;
+  function render() {                            // ready: the ball waits at the top
+    if (finish) return;
     items = stage() === 'group' && mode === 'gender' ? groupItems() : [];
-    open = -1; lit = -1; inside = false; sparks = [];
-    start(); if (g) rest();
+    act = 'rest'; won = -1; side = -1; way = null; sparks = []; trail = []; glow.clear(); ball = { x: 0.5, y: 0.085, rot: 0 };
+    start();
   }
   function start() { if (!size()) return; if (!running) { running = true; requestAnimationFrame(loop); } }
   function loop(now) { if (view.hidden) { running = false; return; } size(); move(now); draw(now); requestAnimationFrame(loop); }
 
-  /* the way of the ball: throw -> bounces -> balancing on the star stand in the middle -> into one box */
-  function build(side, secs) {
-    const wob = Math.min(2.4, Math.max(1.1, secs * 0.2)), fall = 0.75, toss = 1, post = 0.8;
-    const room = Math.max(1.4, secs - wob - fall - toss - post), hops = Math.max(2, Math.round(room / 0.74)), out = [];
-    const land = (s) => ({ x: g.cx[s] + (Math.random() - 0.5) * g.bw * 0.4, y: g.lidTop - g.r, s });
-    let at = 0, s = randomInt(2), same = 0, from = { x: ball.x, y: ball.y };
-    const add = (type, dur, to, more) => { out.push(Object.assign({ type, a: at, b: at + dur, from, to }, more)); at += dur; from = to; };
-    add('toss', toss, land(s));
-    for (let i = 0; i < hops; i++) {
-      if (randomInt(4) === 0 && !same) same = 1; else { s = 1 - s; same = 0; }
-      add('hop', room / hops * (1.18 - 0.36 * i / Math.max(1, hops - 1)), land(s));
-    }
-    add('hop', post, { x: W / 2, y: g.post - g.r, s: -1 });
-    const end = side ? 0.62 : -0.62;            // how far it leans when it falls
-    add('wobble', wob, { x: W / 2 + g.r * Math.sin(end), y: g.post - g.r * Math.cos(end) }, { end });
-    add('fall', fall, { x: g.cx[side], y: g.top + g.bh * 0.45, s: side });
-    return out;
+  /* look for an exciting way down: about the chosen length, and crossing the middle often and late */
+  function search(ms) {
+    const G = Math.min(3, 1.4 * Math.pow(7.2 / goal, 0.9)), end = performance.now() + ms;
+    do {
+      const x0 = 0.5 + (Math.random() - 0.5) * 0.56, q = drop(b, G, x0, Math.random, goal * 1.5 + 2); tries++;
+      if (!q) continue;
+      let cross = 0, last = 0; for (let i = 2; i < q.path.length; i += 2) if ((q.path[i] < 0.5) !== (q.path[i - 2] < 0.5)) { cross++; last = i / q.path.length; }
+      q.score = -Math.abs(q.t - goal) / goal * 9 + Math.min(cross, 5) * 0.5 + last * 1.5 + Math.min(4, q.hits.filter(h => h.type === 'bump').length) * 0.2; q.x0 = x0;
+      if (!best || q.score > best.score) best = q;
+    } while (performance.now() < end);
   }
-  function ask() { showRolling({ name: 'Male or female?' }, ''); readoutName.parentElement.style.setProperty('--k', '0.74'); }
+  function take() {                              // the best way found, turned around when it ends on the other side
+    way = best; way.flip = way.side !== want;
+    if (way.flip) { for (let i = 0; i < way.path.length; i += 2) way.path[i] = 1 - way.path[i]; for (const h of way.hits) h.x = 1 - h.x; way.x0 = 1 - way.x0; }
+  }
+  const same = (list, h) => { const q = list[h.i]; return way.flip ? list.find(p => p.y === q.y && Math.abs(p.x - (1 - q.x)) < 1e-6) : q; };
   function burst(x, y, n, power) { for (let i = 0; i < n; i++) { const a = -Math.PI * Math.random(), v = (0.3 + Math.random()) * power; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col: T.confetti[(Math.random() * T.confetti.length) | 0] }); } }
-  function ended(i, now) {                      // one part of the way is finished
-    const q = segs[i];
-    if (q.type === 'toss' || q.type === 'hop') {
-      if (q.to.s >= 0) {
-        hitAt[q.to.s] = now; lit = q.to.s; audio.thunk(); burst(q.to.x, g.lidTop, 10, W * 0.006);
-        showRolling({ name: SIDES[q.to.s] + '?' }, '');
-      } else { lit = -1; audio.tick(0.7); readoutLabel.textContent = 'Where will it fall?'; ask(); }
-    } else if (q.type === 'wobble') { open = q.end > 0 ? 1 : 0; openAt = now; audio.pop(); }
-    else if (q.type === 'fall') {
-      const side = ball.x < W / 2 ? 0 : 1, res = finish; finish = null;         // read from where the ball is, so the test can compare it with the pick
-      inside = true; lit = side; hitAt[side] = now; audio.thunk(); burst(g.cx[side], g.top, 60, W * 0.016);
-      readoutLabel.textContent = 'It is…'; showRolling({ name: SIDES[side] }, '');
-      setTimeout(() => { segs = null; res({ landed: SIDES[side], opened: SIDES[open] }); }, FAST ? 30 : 1100);
-    }
+  function ask() { showRolling({ name: 'Male or female?' }, ''); readoutName.parentElement.style.setProperty('--k', '0.74'); }
+  function touch(h, now) {                       // the ball hits something: light and sound
+    if (h.type === 'bump') { glow.set(same(b.bumps, h), now); audio.bump(h.i); burst(px(h.x), py(h.y), 7, S * 0.005); return; }
+    if (h.type === 'pin') glow.set(same(b.pins, h), now);
+    if (now - lastTick > 45) { lastTick = now; audio.tick(h.type === 'pin' ? 0.75 + Math.random() * 0.35 : h.type === 'spin' ? 0.6 : 0.45); }
   }
   function move(now) {
-    for (const p of sparks) { p.x += p.vx; p.y += p.vy; p.vy += H * 0.0005; p.life -= 0.018; }
+    for (const p of sparks) { p.x += p.vx; p.y += p.vy; p.vy += S * 0.0005; p.life -= 0.02; }
     sparks = sparks.filter(p => p.life > 0);
-    if (!segs || !finish) return;
-    const e = Math.max(0, now - t0) / 1000 * speed;
-    while (seg < 0 || e >= segs[seg].b) {
-      if (seg >= 0) { ball.x = segs[seg].to.x; ball.y = segs[seg].to.y; ended(seg, now); }
-      seg++;
-      if (seg >= segs.length) { seg = segs.length - 1; return; }
-    }
-    const q = segs[seg], u = Math.min(1, (e - q.a) / (q.b - q.a)), old = ball.x;
-    if (q.type === 'wobble') {
-      const a = q.end * Math.sin(Math.PI * 4.5 * u) * (0.3 + 0.7 * u);
-      ball.x = W / 2 + g.r * Math.sin(a); ball.y = g.post - g.r * Math.cos(a); ball.rot = a * 2.2;
-      if (now - lastTick > 130) { lastTick = now; audio.tick(0.5); }
-      if (Math.abs(a) > 0.08) lit = a > 0 ? 1 : 0;
-    } else {
-      const len = q.b - q.a, h = q.type === 'toss' ? g.hop + (g.ground - g.lidTop) * 0.45 : q.type === 'fall' ? g.bw * 0.5 : Math.min(g.hop, g.hop * 1.1 * len * len + g.r);
-      ball.x = q.from.x + (q.to.x - q.from.x) * u;
-      ball.y = Math.max(g.r * 1.05, q.from.y + (q.to.y - q.from.y) * u - 4 * h * u * (1 - u));
-      ball.rot += (ball.x - old) / g.r * 0.6 + 0.02;
-      if (q.type === 'toss') ball.k = 1.7 - 0.7 * easeOutQuad(u);
-    }
-    trail.push([ball.x, ball.y, ball.k]); if (trail.length > 13) trail.shift();
+    if (act === 'aim') {                         // the holder swings left and right, then lets the ball go
+      const e = Math.max(0, now - t0) / 1000 * speed, AIM = 1.7;
+      if (!way) { if (e < 0.75 && !FAST) search(8); else { while (!best) search(8); take(); e0 = e; from = ball.x; } }
+      if (!way) ball.x = 0.5 + 0.3 * Math.sin(e * 5.2);
+      else { const u = Math.min(1, (e - e0) / (AIM - e0)); ball.x = from + (way.x0 - from) * easeInOut(u); }
+      if (way && e >= AIM) { act = 'fall'; t0 = now; nextHit = 0; audio.pop(); }
+    } else if (act === 'fall') {
+      const left = way.t - (way.at || 0), slow = left < 0.45 ? 0.5 : 1;          // the last moment is a little slower
+      way.at = Math.min(way.t, (way.at || 0) + Math.min(0.05, Math.max(0, now - t0) / 1000) * speed * slow); t0 = now;
+      while (nextHit < way.hits.length && way.hits[nextHit].t <= way.at) touch(way.hits[nextHit++], now);
+      const f = Math.min(way.path.length / 2 - 1, way.at * 100), i = Math.floor(f), j = Math.min(way.path.length / 2 - 1, i + 1), old = ball.x;
+      ball.x = way.path[i * 2] + (way.path[j * 2] - way.path[i * 2]) * (f - i); ball.y = way.path[i * 2 + 1] + (way.path[j * 2 + 1] - way.path[i * 2 + 1]) * (f - i);
+      ball.rot += (ball.x - old) / R * 0.7;
+      trail.push([ball.x, ball.y]); if (trail.length > 12) trail.shift();
+      const s = ball.x < 0.5 ? 0 : 1;
+      if (way.at < way.t && s !== side && Math.abs(ball.x - 0.5) > 0.03) { side = s; showRolling({ name: SIDES[s] + '?' }, ''); }
+      if (!asked && way.at > way.t - 1.3) { asked = true; readoutLabel.textContent = 'Where will it fall?'; }
+      if (way.at >= way.t) {
+        act = 'in'; won = s; side = s; wonAt = now; audio.thunk(); burst(px(0.25 + s * 0.5), py(b.top), 60, S * 0.014);   // read from where the ball is, so the test can compare it with the pick
+        readoutLabel.textContent = 'It is…'; showRolling({ name: SIDES[s] }, '');
+        const res = finish, info = { landed: SIDES[s], opened: SIDES[won], seconds: way.t, tries };
+        setTimeout(() => { finish = null; res(info); }, FAST ? 30 : 1200);
+      }
+    } else if (act === 'rest') ball.rot = Math.sin(now / 900) * 0.25;
   }
 
   /* drawing */
   const ink = (hex) => { const v = parseInt(hex.slice(1), 16); return (((v >> 16) & 255) * 0.299 + ((v >> 8) & 255) * 0.587 + (v & 255) * 0.114) > 150 ? '#2a1a12' : '#ffffff'; };
-  function rect(x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
-  function shine(x, y, w) { const s = c.createLinearGradient(x, y, x + w, y); s.addColorStop(0, 'rgba(255,255,255,.2)'); s.addColorStop(0.45, 'rgba(255,255,255,0)'); s.addColorStop(1, 'rgba(0,0,0,.26)'); return s; }
-  function star(x, y, r, rot) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = rot - Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); }
-  function sign(side, x, y, r) {                // the male and female signs
+  function rect(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
+  function star(g, x, y, r, rot) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = rot - Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fill(); }
+  function metal(g, x, y, r) { const s = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.08, x, y, r); s.addColorStop(0, '#ffffff'); s.addColorStop(0.3, T.foil[0]); s.addColorStop(0.65, T.foil[1]); s.addColorStop(1, T.foil[2]); return s; }
+  function sign(s, x, y, r) {                    // the male and female signs
     c.lineWidth = r * 0.34; c.lineCap = 'round'; c.beginPath();
-    if (side === 0) { c.arc(x - r * 0.2, y + r * 0.2, r * 0.68, 0, TAU); c.moveTo(x + r * 0.3, y - r * 0.3); c.lineTo(x + r * 0.95, y - r * 0.95); c.moveTo(x + r * 0.4, y - r * 0.95); c.lineTo(x + r * 0.95, y - r * 0.95); c.lineTo(x + r * 0.95, y - r * 0.4); }
+    if (s === 0) { c.arc(x - r * 0.2, y + r * 0.2, r * 0.68, 0, TAU); c.moveTo(x + r * 0.3, y - r * 0.3); c.lineTo(x + r * 0.95, y - r * 0.95); c.moveTo(x + r * 0.4, y - r * 0.95); c.lineTo(x + r * 0.95, y - r * 0.95); c.lineTo(x + r * 0.95, y - r * 0.4); }
     else { c.arc(x, y - r * 0.35, r * 0.68, 0, TAU); c.moveTo(x, y + r * 0.33); c.lineTo(x, y + r * 1.15); c.moveTo(x - r * 0.42, y + r * 0.76); c.lineTo(x + r * 0.42, y + r * 0.76); }
     c.stroke();
   }
-  function drawBox(side, now) {
-    const { bw, bh, lid, top, lidTop, ground } = g, x = g.cx[side] - bw / 2, [col, rib] = T.gifts[side ? 0 : 1];
-    const it = items.find(q => q.id === SIDES[side]), hit = Math.exp(-(now - hitAt[side]) / 110), dy = hit * lid * 0.35;
-    const won = open === side, base = (!it && items.length) || (open >= 0 && !won && inside) ? 0.35 : 1;
-    c.save(); c.globalAlpha = base;
-    if (won && inside) { const z = 1 + 0.07 * Math.min(1, (now - hitAt[side]) / 260); c.translate(g.cx[side], ground); c.scale(z, z); c.translate(-g.cx[side], -ground); }
-    c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(g.cx[side], ground, bw * 0.58, bw * 0.06, 0, 0, TAU); c.fill();
-    if (won) {                                  // light from the open box
-      const l = c.createRadialGradient(g.cx[side], top, 0, g.cx[side], top, bh * 1.7);
-      l.addColorStop(0, 'rgba(255,247,214,.95)'); l.addColorStop(0.35, 'rgba(255,226,140,.38)'); l.addColorStop(0.75, 'rgba(255,226,140,.08)'); l.addColorStop(1, 'rgba(255,226,140,0)');
-      c.save(); c.globalAlpha = Math.min(1, (now - openAt) / 500); c.fillStyle = l; c.beginPath(); c.moveTo(x + bw * 0.06, top); c.lineTo(x - bw * 0.1, top - bh * 2); c.lineTo(x + bw * 1.1, top - bh * 2); c.lineTo(x + bw * 0.94, top); c.fill(); c.restore();
-      c.fillStyle = shade(col, 0.4); c.beginPath(); c.ellipse(g.cx[side], top + 1, bw * 0.48, bw * 0.05, 0, 0, TAU); c.fill();
-      if (segs) drawBall();                     // the ball goes in behind the front of the box
-      c.globalAlpha = base;
-    }
-    const yb = top + dy * 0.6;
-    c.fillStyle = col; rect(x, yb, bw, ground - yb, bw * 0.03); c.fill();
-    c.fillStyle = rib; c.fillRect(x + bw * 0.07, yb, bw * 0.08, ground - yb); c.fillRect(x + bw * 0.85, yb, bw * 0.08, ground - yb);
-    c.fillStyle = shine(x, yb, bw); rect(x, yb, bw, ground - yb, bw * 0.03); c.fill();
-    if (lit === side) { c.save(); c.strokeStyle = T.foil[0]; c.lineWidth = bw * 0.022; c.shadowColor = T.foil[0]; c.shadowBlur = bw * 0.12; rect(x, yb, bw, ground - yb, bw * 0.03); c.stroke(); c.restore(); }
-    const k = ink(col); c.fillStyle = k; c.strokeStyle = k; c.textAlign = 'center'; c.textBaseline = 'middle';
-    sign(side, g.cx[side], top + bh * 0.27, bw * 0.085);
-    c.font = `800 ${(bw * (side ? 0.148 : 0.17)).toFixed(1)}px "Segoe UI", system-ui, sans-serif`; c.fillText(SIDES[side].toUpperCase(), g.cx[side], top + bh * 0.58);
-    c.font = `600 ${(bw * 0.072).toFixed(1)}px "Segoe UI", system-ui, sans-serif`;
-    c.fillText(it ? it.branch : items.length ? 'not in this draw' : '', g.cx[side], top + bh * 0.81);
-    c.save();                                   // the lid: flat, or thrown open to the outside
-    if (won) { const p = easeOutQuad(Math.min(1, (now - openAt) / 320)), px = side ? x + bw * 1.03 : x - bw * 0.03; c.translate(px, top); c.rotate((side ? 1 : -1) * p * 1.42); c.translate(-px, -top); }
-    const lx = x - bw * 0.04, lw = bw * 1.08;
-    c.fillStyle = col; rect(lx, lidTop + dy, lw, lid, bw * 0.03); c.fill();
-    c.fillStyle = rib; c.fillRect(x + bw * 0.07, lidTop + dy, bw * 0.08, lid); c.fillRect(x + bw * 0.85, lidTop + dy, bw * 0.08, lid);
-    c.fillStyle = shine(x, lidTop, bw); rect(lx, lidTop + dy, lw, lid, bw * 0.03); c.fill();
-    c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = Math.max(1, bw * 0.006); rect(lx, lidTop + dy, lw, lid, bw * 0.03); c.stroke();
-    c.restore(); c.restore();
+  function drawStill() {                         // frame, night sky, pins and rail: drawn once
+    const g = still.getContext('2d'), f = FR * S, w = S, h = b.A * S; made = T;
+    g.clearRect(0, 0, W, H);
+    const m = g.createLinearGradient(ox, oy, ox + w, oy + h); m.addColorStop(0, T.foil[0]); m.addColorStop(0.3, T.foil[1]); m.addColorStop(0.55, T.foil[2]); m.addColorStop(0.8, T.foil[1]); m.addColorStop(1, T.foil[0]);
+    g.save(); g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = f * 0.7; g.fillStyle = m; rect(g, ox - f, oy - f, w + 2 * f, h + 2 * f, f * 1.8); g.fill(); g.restore();
+    const p = g.createRadialGradient(ox + w / 2, oy + h * 0.35, 0, ox + w / 2, oy + h * 0.45, h * 0.8); p.addColorStop(0, T.board[0]); p.addColorStop(1, T.board[1]);
+    g.fillStyle = p; rect(g, ox, oy, w, h, f * 0.9); g.fill();
+    g.save(); g.clip(); g.fillStyle = '#ffffff';
+    for (let i = 0; i < 70; i++) { const u = (i * 0.618034) % 1, v = (i * 0.414214 + 0.13) % 1; g.globalAlpha = 0.08 + 0.22 * ((i * 0.27) % 1); g.beginPath(); g.arc(ox + u * w, oy + v * h * 0.8, S * (0.0012 + 0.0016 * ((i * 0.37) % 1)), 0, TAU); g.fill(); }
+    g.restore(); g.globalAlpha = 1;
+    g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = S * 0.004; rect(g, ox, oy, w, h, f * 0.9); g.stroke();
+    g.strokeStyle = T.foil[1]; g.lineWidth = S * 0.007; g.lineCap = 'round'; g.beginPath(); g.moveTo(px(0.14), py(0.034)); g.lineTo(px(0.86), py(0.034)); g.stroke();
+    for (const q of b.pins) { g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = S * 0.006; g.shadowOffsetY = S * 0.004; g.fillStyle = metal(g, px(q.x), py(q.y), PIN * S); g.beginPath(); g.arc(px(q.x), py(q.y), PIN * S, 0, TAU); g.fill(); g.restore(); }
   }
-  function drawPost() {                         // the stand in the middle
-    const w = g.bw * 0.05, x = W / 2, s = c.createLinearGradient(x - w, 0, x + w, 0);
-    s.addColorStop(0, T.foil[2]); s.addColorStop(0.4, T.foil[0]); s.addColorStop(0.65, T.foil[1]); s.addColorStop(1, T.foil[2]);
-    c.fillStyle = s; c.fillRect(x - w / 2, g.post, w, g.ground - g.post);
-    c.beginPath(); c.ellipse(x, g.ground, w * 2.6, w * 0.7, 0, 0, TAU); c.fill();
-    c.beginPath(); c.ellipse(x, g.post + w * 0.25, w * 1.1, w * 0.4, 0, 0, TAU); c.fill();
+  function drawBulbs(now) {
+    const n = 11, f = FR / 2, on = act === 'rest' ? now / 700 : now / 130, list = [];
+    for (let i = 0; i < n; i++) list.push([(i + 0.5) / n, -f]); for (let i = 0; i < n; i++) list.push([1 + f, b.A * (i + 0.5) / n]);
+    for (let i = 0; i < n; i++) list.push([1 - (i + 0.5) / n, b.A + f]); for (let i = 0; i < n; i++) list.push([-f, b.A * (1 - (i + 0.5) / n)]);
+    list.forEach(([x, y], i) => {
+      const k = 0.5 + 0.5 * Math.sin(on - i * Math.PI / 2), col = T.bulbs[i % T.bulbs.length], r = S * 0.0095;
+      c.save(); c.globalAlpha = 0.45 + 0.55 * k; c.shadowColor = col; c.shadowBlur = r * 2.4 * k; c.fillStyle = col; c.beginPath(); c.arc(px(x), py(y), r, 0, TAU); c.fill(); c.restore();
+    });
+  }
+  const flash = (q, now, ms) => Math.max(0, 1 - (now - (glow.get(q) || -1e9)) / ms);
+  function turnOf(q, now) {                      // the arms: slow while waiting, upright when the ball is let go (as in drop())
+    if (act === 'fall' || act === 'in') return (q.x === 0.5 && way.flip ? -1 : 1) * q.dir * q.w * (way.at + (act === 'in' ? (now - wonAt) / 1000 : 0));
+    const idle = now / 1000 * 0.6; if (act === 'rest') return q.dir * idle;
+    const u = Math.min(1, Math.max(0, now - t0) / 1000 * speed / 1.5), end = Math.ceil(turn0 / (Math.PI / 2) + 0.5) * Math.PI / 2; return q.dir * (turn0 + (end - turn0) * easeInOut(u));
+  }
+  function drawArms(q, now) {
+    const x = px(q.x), y = py(q.y), a = turnOf(q, now), L = q.len * S, w = ARM * 2 * S;
+    c.save(); c.translate(x, y); c.lineCap = 'round'; c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = S * 0.008; c.shadowOffsetY = S * 0.005;
+    c.rotate(a); c.strokeStyle = '#ffffff'; c.lineWidth = w; c.beginPath(); c.moveTo(-L, 0); c.lineTo(L, 0); c.moveTo(0, -L); c.lineTo(0, L); c.stroke();
+    c.shadowColor = 'transparent'; c.lineCap = 'butt'; c.strokeStyle = T.arms; c.setLineDash([L * 0.17, L * 0.17]); for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(L * 0.14, 0); c.lineTo(L * 0.99, 0); c.stroke(); c.rotate(Math.PI / 2); }
+    c.setLineDash([]); c.fillStyle = metal(c, 0, 0, S * 0.017); c.beginPath(); c.arc(0, 0, S * 0.017, 0, TAU); c.fill(); c.restore();
+  }
+  function drawBump(q, i, now) {
+    const k = flash(q, now, 320), x = px(q.x), y = py(q.y), r = q.r * S * (1 + 0.12 * k), col = T.balls[i === 2 ? 0 : 2];
+    c.save(); c.shadowColor = k ? T.foil[0] : 'rgba(0,0,0,.5)'; c.shadowBlur = k ? S * 0.06 * k : S * 0.012; if (!k) c.shadowOffsetY = S * 0.006;
+    c.fillStyle = metal(c, x, y, r); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.restore();
+    c.fillStyle = col; c.beginPath(); c.arc(x, y, r * 0.76, 0, TAU); c.fill();
+    if (k) { c.globalAlpha = k * 0.75; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x, y, r * 0.76, 0, TAU); c.fill(); c.globalAlpha = 1; }
+    c.fillStyle = k > 0.4 ? col : ink(col); star(c, x, y, r * 0.5, k * 0.5);
+  }
+  function drawHolder() {                        // the holder that lets the ball go
+    const x = px(act === 'fall' || act === 'in' ? way.x0 : ball.x), y = py(0.034), r = S * 0.016, open = act === 'fall' || act === 'in' ? 1 : 0.25;
+    c.fillStyle = metal(c, x, y, r); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+    c.strokeStyle = T.foil[1]; c.lineWidth = S * 0.008; c.lineCap = 'round';
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(x + s * r * 0.6, y + r * 0.6); c.quadraticCurveTo(x + s * S * (0.03 + 0.016 * open), y + S * 0.022, x + s * S * (0.028 + 0.02 * open), y + S * 0.052); c.stroke(); }
   }
   function drawBall() {
-    const r = g.r * ball.k;
-    if (segs) trail.forEach(([x, y, k], i) => { c.globalAlpha = 0.02 * i; c.fillStyle = T.foil[0]; c.beginPath(); c.arc(x, y, g.r * k * (0.4 + 0.045 * i), 0, TAU); c.fill(); });
-    c.globalAlpha = 1;
-    const s = c.createRadialGradient(ball.x - r * 0.35, ball.y - r * 0.4, r * 0.08, ball.x, ball.y, r);
-    s.addColorStop(0, '#ffffff'); s.addColorStop(0.28, T.foil[0]); s.addColorStop(0.62, T.foil[1]); s.addColorStop(1, T.foil[2]);
-    c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = r * 0.4; c.shadowOffsetY = r * 0.18;
-    c.fillStyle = s; c.beginPath(); c.arc(ball.x, ball.y, r, 0, TAU); c.fill(); c.restore();
-    c.fillStyle = T.balls[0]; star(ball.x, ball.y, r * 0.52, ball.rot);
+    const r = R * S, x = px(ball.x), y = py(ball.y);
+    if (act === 'fall') trail.forEach(([tx, ty], i) => { c.globalAlpha = 0.035 * i; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(px(tx), py(ty), r * (0.4 + 0.045 * i), 0, TAU); c.fill(); });
+    c.globalAlpha = 1; c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = r * 0.5; c.shadowOffsetY = r * 0.25;
+    const s = c.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r); s.addColorStop(0, '#ffffff'); s.addColorStop(0.55, '#f1f5fb'); s.addColorStop(1, '#a9b8cc'); c.fillStyle = s; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.restore();
+    c.fillStyle = T.arms; star(c, x, y, r * 0.6, ball.rot);
+  }
+  const BW = 0.45, boxX = (s) => (s ? 0.975 - BW : 0.025);
+  function drawLight(now) {                      // light from the box with the ball
+    if (won < 0) return;
+    const x = px(boxX(won)), w = BW * S, y = py(b.top), m = x + w / 2, l = c.createRadialGradient(m, y, 0, m, y, S * 0.5);
+    l.addColorStop(0, 'rgba(255,247,214,.95)'); l.addColorStop(0.35, 'rgba(255,226,140,.4)'); l.addColorStop(0.75, 'rgba(255,226,140,.08)'); l.addColorStop(1, 'rgba(255,226,140,0)');
+    c.save(); rect(c, ox, oy, S, b.A * S, FR * S * 0.9); c.clip(); c.globalAlpha = Math.min(1, (now - wonAt) / 350); c.fillStyle = l;
+    c.beginPath(); c.moveTo(x + w * 0.04, y); c.lineTo(x - w * 0.12, oy); c.lineTo(x + w * 1.12, oy); c.lineTo(x + w * 0.96, y); c.fill(); c.restore();
+  }
+  function drawBox(s, now) {
+    const [col, rib] = T.gifts[s ? 0 : 1], it = items.find(q => q.id === SIDES[s]), hit = won === s ? Math.exp(-(now - wonAt) / 120) : 0;
+    const x = px(boxX(s)), w = BW * S, y = py(b.top) + hit * S * 0.018, h = py(b.A - 0.012) - y, off = (!it && items.length) || (won >= 0 && won !== s);
+    c.save(); if (off) c.globalAlpha = 0.35;
+    c.fillStyle = shade(col, 0.4); c.beginPath(); c.ellipse(x + w / 2, y + 1, w * 0.49, S * 0.016, 0, Math.PI, TAU); c.fill();      // the opening, behind the front
+    c.fillStyle = col; rect(c, x, y, w, h, S * 0.012); c.fill();
+    c.fillStyle = rib; c.fillRect(x + w * 0.055, y, w * 0.06, h); c.fillRect(x + w * 0.885, y, w * 0.06, h);
+    const g = c.createLinearGradient(x, y, x + w, y); g.addColorStop(0, 'rgba(255,255,255,.2)'); g.addColorStop(0.45, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.26)'); c.fillStyle = g; rect(c, x, y, w, h, S * 0.012); c.fill();
+    c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = Math.max(1, S * 0.003); c.stroke();
+    if (side === s && (act === 'fall' || act === 'in')) { c.save(); c.strokeStyle = T.foil[0]; c.lineWidth = S * (won === s ? 0.011 : 0.007); c.shadowColor = T.foil[0]; c.shadowBlur = S * 0.04; rect(c, x, y, w, h, S * 0.012); c.stroke(); c.restore(); }
+    const k = ink(col), big = w * 0.132; c.fillStyle = k; c.strokeStyle = k; c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.font = `800 ${big.toFixed(1)}px "Segoe UI", system-ui, sans-serif`;
+    const t = SIDES[s].toUpperCase(), tw = c.measureText(t).width, sr = big * 0.5, all = sr * 2.5 + tw, sx = x + (w - all) / 2;
+    sign(s, sx + sr, y + h * 0.4, sr); c.fillText(t, sx + sr * 2.5, y + h * 0.42);
+    c.textAlign = 'center'; c.font = `600 ${(w * 0.072).toFixed(1)}px "Segoe UI", system-ui, sans-serif`; c.fillText(it ? it.branch : items.length ? 'not in this draw' : '', x + w / 2, y + h * 0.75);
+    c.restore();
+  }
+  function drawPost() {
+    const r = POST * S, x = px(0.5), g = c.createLinearGradient(x - r, 0, x + r, 0); g.addColorStop(0, T.foil[2]); g.addColorStop(0.4, T.foil[0]); g.addColorStop(0.65, T.foil[1]); g.addColorStop(1, T.foil[2]);
+    c.strokeStyle = g; c.lineWidth = r * 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, py(b.post)); c.lineTo(x, py(b.A - 0.02)); c.stroke();
   }
   function draw(now) {
-    c.clearRect(0, 0, W, H);
-    if (!segs && open < 0) { ball.y = g.ground - g.r * 1.5 - Math.abs(Math.sin(now / 420)) * g.r * 0.5; ball.rot = Math.sin(now / 900) * 0.25; }
-    drawPost(); drawBox(0, now); drawBox(1, now);
-    if (open < 0) drawBall();
-    for (const p of sparks) { c.globalAlpha = Math.max(0, p.life); c.fillStyle = p.col; star(p.x, p.y, g.r * 0.17, p.life * 6); }
+    if (!b) return; if (made !== T) drawStill();
+    c.clearRect(0, 0, W, H); c.drawImage(still, 0, 0); drawBulbs(now);
+    for (const q of b.pins) { const k = flash(q, now, 260); if (k) { c.save(); c.globalAlpha = k; c.shadowColor = T.foil[0]; c.shadowBlur = S * 0.03; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(px(q.x), py(q.y), PIN * S * 1.25, 0, TAU); c.fill(); c.restore(); } }
+    drawLight(now); drawPost(); for (const q of b.spins) drawArms(q, now); b.bumps.forEach((q, i) => drawBump(q, i, now));
+    drawHolder(); drawBall(); drawBox(0, now); drawBox(1, now);
+    for (const p of sparks) { c.globalAlpha = Math.max(0, p.life); c.fillStyle = p.col; star(c, p.x, p.y, S * 0.009, p.life * 6); }
     c.globalAlpha = 1;
   }
   function run(list, pick, secs) {
     return new Promise((done) => {
-      items = list; size(); rest(); open = -1; lit = -1; inside = false; sparks = []; hitAt = [-1e9, -1e9];
-      segs = build(SIDES.indexOf(list[pick].id), FAST ? 4 : secs);      // a test run is the short throw, played fast
-      speed = FAST ? 8 : 1; seg = -1; finish = done; t0 = performance.now();
-      ask();
-      start();
+      finish = null; render(); items = list; finish = done; want = SIDES.indexOf(list[pick].id); goal = FAST ? 3 : Math.max(2.5, secs - 2);
+      best = null; way = null; tries = 0; asked = false; speed = FAST ? 8 : 1; turn0 = performance.now() / 1000 * 0.6; act = 'aim'; t0 = performance.now();
+      ask(); start();
     });
   }
   cv.addEventListener('click', () => play());
   return { view, render, enter: render, resize() { size(); }, run };
 })();
 
-const PLAYERS = { wheel: wheelGame, wall: wallGame, slot: slotGame, gift: giftGame, balls: ballsGame, scratch: scratchGame, throw: throwGame };
+const PLAYERS = { wheel: wheelGame, wall: wallGame, slot: slotGame, gift: giftGame, balls: ballsGame, scratch: scratchGame, drop: dropGame };
 function setGame(g) {
   game = GAMES[g] ? g : 'wheel';
   for (const b of document.querySelectorAll('#gamePick button')) b.setAttribute('aria-pressed', String(b.dataset.game === game));
@@ -1847,15 +2200,17 @@ function setGame(g) {
   if (!spinning) idleReadout();
 }
 
-let pendingRec = null;
 function announce(p) {
   const rec = { id: p.id, name: p.name, branch: p.branch || '', nat: p.nat || '', gender: p.gender || '', mode, group: group(), status: 'won', no: winnersCount() + 1, time: new Date().toISOString(), game };
+  const it = planItem(), prize = it && it.type === 'draw' ? it : null;
+  if (prize) Object.assign(rec, { plan: prize.id, prize: prize.prize, gift: prize.gift });
   state.results.push(rec);
   save();
   pendingRec = rec;
   const sub = subLine(rec);
-  setReadout('Winner #' + rec.no, rec.name, sub, true);
-  $('#wNo').textContent = 'Winner #' + rec.no;
+  setReadout(prize ? planTitle(prize) + ' · Winner' : 'Winner #' + rec.no, rec.name, sub, true);
+  $('#wNo').textContent = prize ? planTitle(prize) : 'Winner #' + rec.no;
+  $('#wGift').textContent = prize ? prize.gift : ''; $('#wGift').hidden = !prize || !prize.gift;
   $('#wName').textContent = rec.name;
   $('#wName').style.setProperty('--k', nameK(rec.name, 24, 0.45));
   $('#wBranch').textContent = sub;
@@ -1869,7 +2224,7 @@ function announce(p) {
 }
 function winOk(again) {
   if (!pendingRec) return;
-  pendingRec = null;
+  pendingRec = null; extra = again === true;
   if (again !== true && mode !== 'all') { delete state.groups[mode]; save(); }   // the next prize starts at step 1
   closeModal($('#winModal'));
   refreshAll();
@@ -2112,7 +2467,7 @@ async function applyNames() {
     state.results = []; state.groups = {}; state.source = 'pasted';
     if (!hasInfo(mode)) mode = state.settings.mode = 'all';
   }
-  save();
+  save(); planReset();
   closeModal($('#namesModal'));
   refreshAll(); idleReadout();
   toast(rows.length ? (rows.length === 1 ? '1 name is on the wheel' : `${rows.length} names are on the wheel`) : 'All names removed');
@@ -2123,7 +2478,7 @@ async function usePractice() {
   }
   state.names = practiceNames();
   state.results = []; state.groups = {}; state.source = 'practice';
-  save();
+  save(); planReset();
   closeModal($('#namesModal'));
   refreshAll(); idleReadout();
   toast('345 practice names are on the wheel');
@@ -2134,12 +2489,15 @@ async function undoLast() {
   if (spinning || !state.results.length) return;
   const last = state.results[state.results.length - 1];
   if (!await askConfirm('Undo the last draw?', `${last.name} goes back on the wheel and leaves the list.`, 'Undo')) return;
-  state.results.pop(); save(); refreshAll(); idleReadout();
+  state.results.pop(); save();
+  const it = state.plan.find(x => x.id === last.plan);
+  if (it) { planGo(it); return; }              // that prize has to be drawn again
+  refreshAll(); idleReadout();
 }
 async function startOver() {
   if (!state.results.length) { toast('Nobody has been drawn yet'); return; }
   if (!await askConfirm('Start over?', `All ${state.results.length} people drawn go back on the wheel and the winners list is cleared. Download the list first if you need it.`, 'Start over', true)) return;
-  state.results = []; state.groups = {}; save();
+  state.results = []; state.groups = {}; save(); planReset();
   closeModal($('#settingsModal'));
   refreshAll(); idleReadout();
 }
@@ -2159,8 +2517,9 @@ function saveCsv(rows, base) {
 }
 function downloadCsv() {
   if (!state.results.length) return;
-  const rows = [['No', 'Name', 'Branch', 'Nationality', 'Gender', 'Draw', 'Drawn from', 'Result', 'List No', 'Date', 'Time']];
-  for (const r of state.results) rows.push([r.status === 'won' ? r.no : '', r.name, r.branch, r.nat, r.gender, (MODES[r.mode] || MODES.all).tab, r.group || 'All staff', r.status === 'won' ? 'Winner' : 'Not here', listNo(r.id) || '', fmtDate(r.time), fmtTime(r.time)]);
+  const plan = state.results.some(r => r.plan);          // with a Set up list: the prize and the gift too
+  const rows = [['No', ...(plan ? ['Prize', 'Gift'] : []), 'Name', 'Branch', 'Nationality', 'Gender', 'Draw', 'Drawn from', 'Result', 'List No', 'Date', 'Time']];
+  for (const r of state.results) rows.push([r.status === 'won' ? r.no : '', ...(plan ? [prizeOf(r).prize, prizeOf(r).gift] : []), r.name, r.branch, r.nat, r.gender, (MODES[r.mode] || MODES.all).tab, r.group || 'All staff', r.status === 'won' ? 'Winner' : 'Not here', listNo(r.id) || '', fmtDate(r.time), fmtTime(r.time)]);
   saveCsv(rows, 'christmas-raffle-winners');
 }
 function downloadNumbers() {                    // for the Lucky number game: who has which number
@@ -2186,6 +2545,7 @@ function closeModal(el) {
   el.hidden = true;
   const i = modalStack.indexOf(el); if (i >= 0) modalStack.splice(i, 1);
   if (!modalStack.length && document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  if (el.id === 'planModal') planClosed();
 }
 let confirmDone = null;
 function askConfirm(title, text, yes, danger) {
@@ -2257,6 +2617,10 @@ const audio = (() => {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
     src.connect(f); f.connect(g); g.connect(master); src.start(t); src.stop(t + 0.09);
   }
+  function bump(i) {                             // a star bumper on the ball board
+    if (!on()) return;
+    const t = ctx.currentTime; bell([659.25, 783.99, 523.25][i] || 659.25, t, 0.35, 0.22); bell(([659.25, 783.99, 523.25][i] || 659.25) * 1.5, t + 0.05, 0.3, 0.14);
+  }
   function tick(pitch) {
     if (!on()) return;
     const p = pitch || 1;
@@ -2300,7 +2664,7 @@ const audio = (() => {
     [783.99, 1046.5, 1318.51].forEach((f, i) => bell(f, t + i * 0.13, 1.3, 0.2));
     jingle(t, 0.9);
   }
-  return { unlock, tick, win, reveal, thunk, pop, scratch };
+  return { unlock, tick, win, reveal, thunk, pop, scratch, bump };
 })();
 
 /* ================= snow ================= */
@@ -2377,9 +2741,9 @@ function syncSettingsUI() {
   $('#snowSwitch').setAttribute('aria-checked', String(!!state.settings.snow));
   $('#soundSwitch').setAttribute('aria-checked', String(!!state.settings.sound));
   $('#soundBtn').setAttribute('aria-pressed', String(!!state.settings.sound));
-  const same = state.settings.chance === 'same';
+  const same = !bySize();
   for (const b of document.querySelectorAll('#chanceSeg button')) b.setAttribute('aria-pressed', String(b.dataset.v === (same ? 'same' : 'staff')));
-  $('#chanceNote').textContent = same ? 'Every group has the same chance. A person in a small group then wins much more easily.' : 'Bigger groups get a bigger part, so every person has the same chance.';
+  $('#chanceNote').textContent = same ? 'Every group has the same size and the same chance. A person in a small group wins more easily.' : 'Bigger groups get a bigger part, so every person has the same chance.';
   $('#repeatSwitch').setAttribute('aria-checked', String(!!state.settings.noRepeat));
 }
 function setSound(v) { state.settings.sound = v; save(); syncSettingsUI(); if (v) audio.unlock(); }
@@ -2402,7 +2766,7 @@ for (const b of document.querySelectorAll('#modeTabs button')) b.addEventListene
 $('#regroupBtn').addEventListener('click', backToStep1);
 $('#gOk').addEventListener('click', groupOk);
 $('#wMore').addEventListener('click', () => winOk(true));
-for (const b of document.querySelectorAll('#chanceSeg button')) b.addEventListener('click', () => { state.settings.chance = b.dataset.v; save(); syncSettingsUI(); refreshAll(); });
+for (const b of document.querySelectorAll('#chanceSeg button')) b.addEventListener('click', () => { state.settings.slices = b.dataset.v; save(); syncSettingsUI(); refreshAll(); });
 $('#repeatSwitch').addEventListener('click', () => { state.settings.noRepeat = !state.settings.noRepeat; save(); syncSettingsUI(); refreshAll(); });
 $('#fileBtn').addEventListener('click', () => $('#fileInput').click());
 $('#fileInput').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) loadFile(f).finally(() => { e.target.value = ''; }); });
@@ -2417,6 +2781,18 @@ $('#fsBtn').addEventListener('click', toggleFullscreen);
 $('#namesInput').addEventListener('input', showParse);
 $('#applyNames').addEventListener('click', applyNames);
 $('#practiceBtn').addEventListener('click', usePractice);
+$('#planBtn').addEventListener('click', openPlan);
+$('#prevPrizeBtn').addEventListener('click', (e) => { e.currentTarget.blur(); planMove(-1); });
+$('#nextPrizeBtn').addEventListener('click', (e) => { e.currentTarget.blur(); planMove(1); });
+$('#oneMoreBtn').addEventListener('click', (e) => { e.currentTarget.blur(); extra = true; refreshAll(); idleReadout(); });
+$('#bOk').addEventListener('click', () => { closeModal($('#breakModal')); planMove(1); });
+$('#addDrawBtn').addEventListener('click', addDraw);
+$('#addBreakBtn').addEventListener('click', () => addPlan(newBreak('')));
+$('#planStartBtn').addEventListener('click', () => { state.plan = readyList(); save(); renderPlan(); $('#planDone').focus(); });
+$('#planLoadBtn').addEventListener('click', () => $('#planFile').click());
+$('#planFile').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) loadPlan(f).finally(() => { e.target.value = ''; }); });
+$('#planSaveBtn').addEventListener('click', savePlan);
+$('#planClearBtn').addEventListener('click', clearPlan);
 $('#undoBtn').addEventListener('click', undoLast);
 $('#dlBtn').addEventListener('click', downloadCsv);
 $('#startOverBtn').addEventListener('click', startOver);
@@ -2428,7 +2804,7 @@ for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('c
 for (const o of document.querySelectorAll('.overlay')) o.addEventListener('mousedown', (e) => {
   if (e.target !== o) return;
   if (o.id === 'confirmModal') { if (confirmDone) confirmDone(false); }
-  else if (o.id !== 'winModal' && o.id !== 'groupModal') closeModal(o);
+  else if (o.id !== 'winModal' && o.id !== 'groupModal' && o.id !== 'breakModal') closeModal(o);
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && modalStack.length) { e.preventDefault(); escapeTop(); return; }
@@ -2448,7 +2824,8 @@ window.raffle = {
   get theta() { return theta; }, get entries() { return entries; }, get spinning() { return spinning; }, get theme() { return theme; },
   get game() { return game; }, get results() { return state.results; }, get names() { return state.names; }, get settings() { return state.settings; },
   get cardLoaded() { return scratchGame.loaded; },
-  setMode, groupItems, pickWeighted, parseNames, readXlsx, readCsv,
+  setMode, groupItems, pickWeighted, parseNames, readXlsx, readCsv, parsePlan,
+  get plan() { return state.plan; }, get planItem() { return planItem(); }, get planOver() { return planOver(); },
   get mode() { return mode; }, get group() { return group(); }, get stage() { return stage(); }, get view() { return active(); }
 };
 
@@ -2462,6 +2839,7 @@ cleanGroups();
 sizeWheel();
 setGame(GAMES[urlGame] ? urlGame : state.settings.game);
 renderWinners(); updateCounts(); idleReadout();
+if (DEMO && params.get('setup') === '1') { state.plan = readyList(); planReset(); }     // design preview with a list of prizes
 })();
 </script>
 </body>
