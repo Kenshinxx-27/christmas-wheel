@@ -208,6 +208,25 @@ body.is-spinning .bulb{animation-duration:.32s}
 
 /* ---------- side panel ---------- */
 .side{display:flex; flex-direction:column; gap:14px; min-height:0; max-height:calc(100vh - 130px); max-height:calc(100dvh - 130px); padding:1vh 0}
+.side{container-type:inline-size}
+.tabs{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px}
+.tabs button{padding:clamp(9px,1.35vh,14px) 4px; border-radius:14px; border:1px solid var(--line); background:var(--glass); color:var(--text); cursor:pointer;
+  font-weight:700; font-size:clamp(11.5px,2.85cqw,17px); white-space:nowrap; transition:background .15s, opacity .2s}
+.tabs button:hover{background:var(--glass-2)}
+.tabs button[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink); border-color:var(--accent); box-shadow:0 0 0 3px var(--glow)}
+.tabs button.off{opacity:.45}
+body.is-spinning .tabs button{pointer-events:none}
+body.is-spinning .tabs button[aria-pressed="false"]{opacity:.4}
+.steps{display:flex; align-items:center; gap:10px; font-size:clamp(13px,1.1vw,16px); font-weight:600; min-height:36px}
+.step{display:inline-flex; align-items:center; gap:8px; min-width:0; padding:4px 14px 4px 5px; border-radius:999px; background:var(--glass); border:1px solid var(--line); color:var(--text-dim)}
+.step b{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600}
+.step i{flex:none; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--glass-2); font-style:normal; font-weight:800; font-size:13px}
+.step.now{border-color:var(--accent); color:var(--strong)}
+.step.now i,.step.done i{background:var(--accent); color:var(--accent-ink)}
+.step.done{color:var(--text)}
+.steps .arrow{color:var(--text-faint)}
+.steps .btn{margin-left:auto; flex:none}
+body.is-spinning .steps .btn{opacity:.4; pointer-events:none}
 .glass{background:var(--glass); border:1px solid var(--line); border-radius:22px; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); box-shadow:var(--shadow)}
 .stats{display:flex; justify-content:space-between; gap:12px; font-size:clamp(13px,1.1vw,16px); color:var(--text-dim); padding:0 6px}
 .stats b{color:var(--strong)}
@@ -417,10 +436,22 @@ body.is-spinning .lever{pointer-events:none}
 #foil.gone{opacity:0; pointer-events:none}
 .sc-hint{margin:0; font-size:clamp(14px,1.15vw,18px); color:var(--text-dim); text-align:center}
 
+/* 6. ball throw (male or female) */
+#throwView{height:calc(100vh - 165px); height:calc(100dvh - 165px)}
+#throwCv{display:block; width:100%; height:100%; cursor:pointer; -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 2%, #000 98%, transparent 100%); mask-image:linear-gradient(90deg, transparent 0, #000 2%, #000 98%, transparent 100%)}
+body.is-spinning #throwCv{cursor:default}
+
+/* names window: what was found in the list */
+.found{display:grid; gap:6px; margin-top:8px}
+.found div{display:grid; grid-template-columns:92px minmax(0,1fr); font-size:13.5px; line-height:1.5}
+#namesInput{tab-size:28}
+.file-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 12px}
+.file-row small{color:var(--text-faint); font-size:13px}
+
 /* ---------- smaller screens ---------- */
 @media (max-width: 980px){
   body{overflow:auto}
-  .app{height:auto; min-height:100vh}
+  .app{height:auto; min-height:100vh; overflow-x:clip}
   header{grid-template-columns:1fr auto; grid-template-areas:"brand actions" "title title"; padding:12px 14px 4px; row-gap:10px}
   .brand{grid-area:brand; flex-direction:column; align-items:flex-start; gap:4px} .actions{grid-area:actions} .title{grid-area:title}
   .chip{font-size:10px; padding:3px 8px}
@@ -437,12 +468,18 @@ body.is-spinning .lever{pointer-events:none}
   body[data-game] main{grid-template-columns:1fr}
   .stage{height:auto; padding:6px 0}
   #wallView{height:68vh}
+  #throwView{height:min(96vw,62vh)}
+  .overlay{grid-template-columns:minmax(0,1fr)}
   .slot-wrap{padding-right:0}
   .slot{padding:10px 10px 16px; border-width:7px}
   .slot-window{height:26vh}
   .lever{display:none}
   .gifts{width:100%; gap:2vh 3%}
   .globe-wrap{width:min(72vw,42vh)}
+}
+@media (max-width: 600px){
+  .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tabs button{font-size:15px}
 }
 @media (prefers-reduced-motion: reduce){
   .bulb{animation:none}
@@ -545,9 +582,21 @@ body.is-spinning .lever{pointer-events:none}
         </div>
         <p class="sc-hint" id="scHint"></p>
       </div>
+
+      <div class="game-view stage" id="throwView" data-game="throw" hidden><canvas id="throwCv" aria-label="Throw the ball: male or female"></canvas></div>
     </div>
 
     <section class="side">
+      <div class="tabs" id="modeTabs" role="group" aria-label="Who is in the draw">
+        <button data-mode="all" title="Everyone in one draw (key 1)">All staff</button>
+        <button data-mode="nat" title="First the nationality, then the winner (key 2)">By nationality</button>
+        <button data-mode="gender" title="First male or female, then the winner (key 3)">By gender</button>
+        <button data-mode="branch" title="First the branch, then the winner (key 4)">By branch</button>
+      </div>
+      <div class="steps" id="steps" hidden>
+        <span class="step" id="step1"><i>1</i><b></b></span><span class="arrow" aria-hidden="true">&#10140;</span><span class="step" id="step2"><i>2</i><b>Winner</b></span>
+        <button class="btn small" id="regroupBtn" hidden>Back to step 1</button>
+      </div>
       <div class="stats"><span id="countLine">0 names in the wheel</span><span id="nextLine"></span></div>
       <div class="readout glass" id="readout" aria-live="polite">
         <div class="readout-label" id="readoutLabel">Welcome</div>
@@ -570,7 +619,7 @@ body.is-spinning .lever{pointer-events:none}
   </main>
 
   <footer>
-    <span>Names stay only in this browser on this computer</span>·<span>Every person has the same chance</span>·<span>Space key = play</span>
+    <span>Names stay only in this browser on this computer</span>·<span id="fairLine">Every person has the same chance</span>·<span>Space key = play</span>
   </footer>
 </div>
 
@@ -578,11 +627,13 @@ body.is-spinning .lever{pointer-events:none}
 <div class="overlay" id="namesModal" hidden>
   <div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="namesTitle">
     <h2 id="namesTitle">Staff names</h2>
-    <p>Copy the names column from Excel and paste it below, one name per line. If you copy two columns (Name and Branch), the branch shows under the name.</p>
-    <textarea id="namesInput" spellcheck="false" autocomplete="off" placeholder="Juan Dela Cruz&#10;Maria Santos&#10;Aisha Khan&#10;..."></textarea>
+    <p>Upload your Excel file, or copy the columns in Excel and paste them below. Keep the heading row: <b>First Name, Last Name, Nationality, Gender, Branch</b> (any order).</p>
+    <div class="file-row"><button class="btn primary" id="fileBtn">Upload Excel file</button><input type="file" id="fileInput" accept=".xlsx,.xlsm,.csv,.tsv,.txt" hidden><small id="fileNote">The file is read on this computer only.</small></div>
+    <textarea id="namesInput" spellcheck="false" autocomplete="off" placeholder="First Name	Last Name	Nationality	Gender	Branch&#10;Juan	Dela Cruz	Filipino	Male	Branch A&#10;..."></textarea>
     <div class="parse" id="parseInfo"></div>
+    <div class="found" id="parseGroups"></div>
     <ul class="preview" id="parsePreview"></ul>
-    <p class="privacy">&#128274; The names are saved only in this browser on this computer. They are never uploaded or sent anywhere.</p>
+    <p class="privacy">&#128274; The names are saved only in this browser on this computer. They are never sent over the internet.</p>
     <div class="row">
       <button class="btn small" id="practiceBtn" title="Fill the wheel with 345 made-up names to practise">Use 345 practice names</button>
       <span class="grow"></span>
@@ -618,6 +669,11 @@ body.is-spinning .lever{pointer-events:none}
         <button data-v="short">5 s</button><button data-v="normal">9 s</button><button data-v="long">14 s</button>
       </div>
     </div>
+    <div class="set-row">
+      <div>Chance of each nationality, gender and branch<small id="chanceNote"></small></div>
+      <div class="seg" id="chanceSeg"><button data-v="staff">By number of staff</button><button data-v="same">All the same</button></div>
+    </div>
+    <div class="set-row"><div>No repeats<small>A nationality, gender or branch that already won is left out until all of them have had a turn.</small></div><button class="switch" id="repeatSwitch" role="switch" aria-checked="false" aria-label="No repeats"></button></div>
     <div class="set-row"><div>Falling snow</div><button class="switch" id="snowSwitch" role="switch" aria-checked="true" aria-label="Falling snow"></button></div>
     <div class="set-row"><div>Sound</div><button class="switch" id="soundSwitch" role="switch" aria-checked="true" aria-label="Sound"></button></div>
     <div class="set-row">
@@ -637,8 +693,20 @@ body.is-spinning .lever{pointer-events:none}
     <div class="w-merry">Merry Christmas!</div>
     <div class="row center">
       <button class="btn" id="wAbsent" title="The person is not here: they leave the wheel and you spin again">Not here</button>
+      <button class="btn" id="wMore" hidden></button>
       <button class="btn primary big" id="wOk">Congratulations!</button>
     </div>
+  </div>
+</div>
+
+<!-- Step 1 result: the nationality, gender or branch -->
+<div class="overlay" id="groupModal" hidden>
+  <div class="dialog winner-card" role="dialog" aria-modal="true" aria-labelledby="gName">
+    <div class="w-ribbon" id="gLabel"></div>
+    <div class="w-name" id="gName"></div>
+    <div class="w-branch" id="gSub"></div>
+    <div class="w-merry">Who will it be?</div>
+    <div class="row center"><button class="btn primary big" id="gOk">Next: draw the winner</button></div>
   </div>
 </div>
 
@@ -709,7 +777,7 @@ let theme = 'gold', T = THEMES.gold, COLORS = T.wheel, COLORS_ALT = [];
 const $ = (s) => document.querySelector(s);
 
 function defaults() {
-  return { v: 1, names: [], results: [], source: '', settings: { spin: 'normal', snow: true, sound: true, theme: 'gold', game: 'wheel' } };
+  return { v: 1, names: [], results: [], groups: {}, source: '', settings: { spin: 'normal', snow: true, sound: true, theme: 'gold', game: 'wheel', mode: 'all', chance: 'staff', noRepeat: false } };
 }
 function load() {
   try {
@@ -718,6 +786,8 @@ function load() {
       const s = JSON.parse(raw);
       if (s && s.v === 1 && Array.isArray(s.names) && Array.isArray(s.results)) {
         s.settings = Object.assign(defaults().settings, s.settings || {});
+        s.groups = s.groups || {};
+        if (s.source === 'practice') s.names.forEach((p, i) => { if (!p.nat) Object.assign(p, practiceInfo(i)); });
         return s;
       }
     }
@@ -726,12 +796,22 @@ function load() {
 }
 const FIRST = ['Maria', 'Juan', 'Aisha', 'Rahul', 'Mohammed', 'Anna', 'Joseph', 'Priya', 'Kenji', 'Fatima', 'Carlo', 'Grace', 'Arjun', 'Leah', 'Omar', 'Sofia', 'Ravi', 'Joy', 'Hassan', 'Mei', 'Daniel', 'Noor', 'Paolo', 'Sara', 'Vikram', 'Angelica', 'Yusuf', 'Hana', 'Mark', 'Divya'];
 const LAST = ['Santos', 'Reyes', 'Khan', 'Sharma', 'Tanaka', 'Cruz', 'Fernandes', 'Ali', 'Garcia', 'Nair', 'Mendoza', 'Rahman', 'Lim', 'Bautista', 'Hussain', 'Pereira', 'Suzuki', 'Aquino', 'Patel', 'Del Rosario', 'Abdullah', 'Villanueva', 'Thomas', 'Ramos', 'Kumar'];
+const WOMEN = new Set(['Maria', 'Aisha', 'Anna', 'Priya', 'Fatima', 'Grace', 'Leah', 'Sofia', 'Joy', 'Mei', 'Noor', 'Sara', 'Angelica', 'Hana', 'Divya']);
+const FROM = { Khan: 'Pakistani', Sharma: 'Indian', Nair: 'Indian', Patel: 'Indian', Kumar: 'Indian', Thomas: 'Indian', Tanaka: 'Japanese', Suzuki: 'Japanese', Fernandes: 'Sri Lankan', Pereira: 'Sri Lankan', Ali: 'Nepali', Hussain: 'Bangladeshi', Rahman: 'Bangladeshi', Abdullah: 'Egyptian', Lim: 'Indonesian' };
+const practiceLast = (i) => LAST[(i * 7 + Math.floor(i / FIRST.length)) % LAST.length];
+const practiceLong = (i) => i % 37 === 5;                                    // some longer names
+function practiceInfo(i) {                                                    // made-up nationality, gender and branch
+  const first = FIRST[(practiceLong(i) ? i + 3 : i) % FIRST.length];
+  const nat = i === 50 ? 'Vietnamese' : (i === 90 || i === 200) ? 'Kenyan' : i % 41 === 7 ? 'Myanmar' : FROM[practiceLast(i)] || 'Filipino';
+  const branch = i % 29 === 0 ? 'Office' : 'Branch ' + 'AAABBBCCDDEEFFGGHIJJ'[(i * 13) % 20];
+  return { nat, gender: WOMEN.has(first) ? 'Female' : 'Male', branch };
+}
 function practiceNames() {
   const stamp = Date.now().toString(36);
   return Array.from({ length: 345 }, (_, i) => {
-    let name = FIRST[i % FIRST.length] + ' ' + LAST[(i * 7 + Math.floor(i / FIRST.length)) % LAST.length];
-    if (i % 37 === 5) name = FIRST[(i + 3) % FIRST.length] + ' ' + name; // some longer names
-    return { id: stamp + '-' + i, name, branch: 'Practice' };
+    let name = FIRST[i % FIRST.length] + ' ' + practiceLast(i);
+    if (practiceLong(i)) name = FIRST[(i + 3) % FIRST.length] + ' ' + name;
+    return Object.assign({ id: stamp + '-' + i, name }, practiceInfo(i));
   });
 }
 let state;
@@ -744,8 +824,50 @@ function save() {
 }
 
 const resultIds = () => new Set(state.results.map(r => r.id));
-function wheelEntries() { const out = resultIds(); return state.names.filter(n => !out.has(n.id)); }
+const everyoneLeft = () => { const out = resultIds(); return state.names.filter(n => !out.has(n.id)); };
 const winnersCount = () => state.results.filter(r => r.status === 'won').length;
+
+/* ================= who is in the draw (the tabs) =================
+   All staff: one draw. The other tabs have two steps:
+   step 1 draws a nationality, gender or branch; step 2 draws the winner from those staff only. */
+const MODES = {
+  all:    { tab: 'All staff' },
+  nat:    { tab: 'By nationality', field: 'nat',    one: 'nationality', many: 'nationalities', title: 'Nationality', ask: 'Which nationality?', btn: 'Spin for the nationality', busy: 'Spinning…' },
+  gender: { tab: 'By gender',      field: 'gender', one: 'gender',      many: 'genders',       title: 'Gender',      ask: 'Male or female?',    btn: 'Throw the ball',           busy: 'The ball is in the air…' },
+  branch: { tab: 'By branch',      field: 'branch', one: 'branch',      many: 'branches',      title: 'Branch',      ask: 'Which branch?',      btn: 'Spin for the branch',      busy: 'Spinning…' }
+};
+let mode = 'all';
+const hasInfo = (m) => m === 'all' || state.names.some(p => p[MODES[m].field]);
+const group = () => (mode === 'all' ? '' : state.groups[mode] || '');         // the group drawn in step 1, waiting for its winner
+const stage = () => (mode !== 'all' && !group() ? 'group' : 'person');
+const inGroup = (list) => { const g = group(); return g ? list.filter(p => p[MODES[mode].field] === g) : list; };
+function wheelEntries() { return inGroup(everyoneLeft()); }                    // the people who can win now
+const pool = () => inGroup(state.names);                                       // the same, with the people already drawn
+const staffText = (n) => n + (n === 1 ? ' staff member' : ' staff');
+function groupItems() {                                                        // what is on the step 1 wheel (or on the two gift boxes)
+  const f = MODES[mode].field, all = new Map();
+  for (const p of everyoneLeft()) if (p[f]) all.set(p[f], (all.get(p[f]) || 0) + 1);
+  let items = [...all].map(([label, count]) => ({ id: label, name: label, branch: staffText(count), count, w: state.settings.chance === 'same' ? 1 : count }));
+  if (state.settings.noRepeat) {
+    const wins = new Map();
+    for (const r of state.results) if (r.status === 'won' && r.mode === mode) wins.set(r.group, (wins.get(r.group) || 0) + 1);
+    const least = Math.min(...items.map(x => wins.get(x.id) || 0));            // when all have had a turn, they all come back
+    items = items.filter(x => (wins.get(x.id) || 0) === least);
+  }
+  items.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  const mixed = [];                                                            // big, small, big, small: thin slices do not sit together
+  while (items.length) { mixed.push(items.shift()); if (items.length) mixed.push(items.pop()); }
+  return mixed;
+}
+function pickWeighted(items) {                                                 // weight = number of staff: every person has the same chance
+  let x = randomInt(items.reduce((a, it) => a + it.w, 0));
+  for (let i = 0; i < items.length; i++) { x -= items[i].w; if (x < 0) return i; }
+  return items.length - 1;
+}
+function cleanGroups() {                                                       // a drawn group with nobody left is finished
+  const left = everyoneLeft();
+  for (const m of Object.keys(state.groups)) if (!MODES[m] || !left.some(p => p[MODES[m].field] === state.groups[m])) delete state.groups[m];
+}
 
 /* ================= fair random (crypto) ================= */
 function randomInt(n) {
@@ -790,14 +912,28 @@ function sizeWheel() {
   if (wheelCanvas.width !== px) { wheelCanvas.width = px; wheelCanvas.height = px; }
   drawWheel();
 }
+let arcs = [];          // [start, end] angle of every slice
+function layoutWheel(list) {                   // slices by weight (people: all the same; groups: by number of staff)
+  const total = list.reduce((a, x) => a + (x.w || 1), 0);
+  let acc = 0;
+  return list.map((x) => { const a = acc / total * TAU; acc += x.w || 1; return [a, acc / total * TAU]; });
+}
+function sliceAt(th) {                          // which slice is at the pointer
+  let a = (-th) % TAU; if (a < 0) a += TAU;
+  let lo = 0, hi = arcs.length - 1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (a < arcs[mid][1]) hi = mid; else lo = mid + 1; }
+  return lo;
+}
 function drawWheel() {
-  entries = wheelEntries();
+  const groups = stage() === 'group';
+  entries = groups ? groupItems() : wheelEntries();
   const c = wctx, W = wheelCanvas.width, R = W / 2;
   const cssW = wheelCanvas.getBoundingClientRect().width || W;
   const dpr = W / cssW;
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.clearRect(0, 0, W, W);
   const n = entries.length;
+  arcs = layoutWheel(entries);
   if (!n) {
     const k = 12, s = TAU / k;
     c.globalAlpha = 0.4;
@@ -812,7 +948,7 @@ function drawWheel() {
   const s = TAU / n, many = bandSize(n) > 1;
   for (let i = 0; i < n; i++) {
     c.beginPath(); c.moveTo(R, R);
-    c.arc(R, R, R, i * s, n === 1 ? TAU : (i + 1) * s + Math.min(0.004, s * 0.15));
+    c.arc(R, R, R, arcs[i][0], n === 1 ? TAU : arcs[i][1] + Math.min(0.004, (arcs[i][1] - arcs[i][0]) * 0.15));
     c.closePath();
     const ci = colorIndex(i, n);
     c.fillStyle = (many && i % 2) ? COLORS_ALT[ci] : COLORS[ci].bg; c.fill();
@@ -822,17 +958,19 @@ function drawWheel() {
     c.strokeStyle = many ? T.sep : T.sepFew;
     for (let i = 0; i < n; i++) {
       if (many && i % bandSize(n) !== 0) continue; // with many names: a line only between colour bands
-      c.beginPath(); c.moveTo(R, R); c.lineTo(R + R * Math.cos(i * s), R + R * Math.sin(i * s)); c.stroke();
+      c.beginPath(); c.moveTo(R, R); c.lineTo(R + R * Math.cos(arcs[i][0]), R + R * Math.sin(arcs[i][0])); c.stroke();
     }
   }
   // names (tiny when there are many - the big name on the right is the one to read)
-  const fs = Math.min(R * 0.075, s * R * 0.9 * 0.72);
-  if (fs >= 4.5 * dpr) {
+  const biggest = R * (groups ? 0.105 : 0.075);
+  if (groups || Math.min(biggest, s * R * 0.9 * 0.72) >= 4.5 * dpr) {
     c.textAlign = 'right'; c.textBaseline = 'middle';
-    c.font = `600 ${fs}px "Segoe UI", system-ui, sans-serif`;
-    const outer = R * 0.94, maxW = outer - R * 0.22;
+    const outer = R * 0.94, maxW = outer - R * 0.24;
     for (let i = 0; i < n; i++) {
-      c.save(); c.translate(R, R); c.rotate((i + 0.5) * s);
+      const fs = Math.min(biggest, (arcs[i][1] - arcs[i][0]) * R * 0.9 * 0.72);
+      if (fs < 4.5 * dpr) continue;             // a very thin slice: its name shows in the big box on the right
+      c.font = `${groups ? 700 : 600} ${fs}px "Segoe UI", system-ui, sans-serif`;
+      c.save(); c.translate(R, R); c.rotate((arcs[i][0] + arcs[i][1]) / 2);
       c.fillStyle = COLORS[colorIndex(i, n)].fg;
       c.fillText(fitText(c, entries[i].name, maxW), outer, 0);
       c.restore();
@@ -869,7 +1007,7 @@ function applyTheme(name) {
   document.documentElement.setAttribute('data-theme', theme);
   placeBulbs();
   drawWheel();
-  if (game !== 'wheel' && !spinning) PLAYERS[game].render();
+  if (active() !== 'wheel' && !spinning) PLAYERS[active()].render();
   for (const b of document.querySelectorAll('#designPick button')) b.setAttribute('aria-pressed', String(b.dataset.theme === theme));
 }
 
@@ -886,8 +1024,13 @@ function idleReadout() {
   const n = wheelEntries().length;
   if (!state.names.length) setReadout('Welcome', 'Add your staff names', 'Press "Names" at the top');
   else if (!n) setReadout('All names drawn', 'Everyone has been drawn', 'Settings → Start over to draw again');
-  else setReadout('Ready', 'Who will win?', 'Press "' + GAMES[game].btn + '" or the Space key');
+  else if (stage() === 'group') {
+    setReadout('Step 1 · ' + MODES[mode].title, MODES[mode].ask, 'Press "' + MODES[mode].btn + '" or the Space key');
+    readoutName.parentElement.style.setProperty('--k', '0.74');          // the question stays on one line
+  }
+  else setReadout(group() ? 'Step 2 · ' + groupStaff(group()) : 'Ready', 'Who will win?', 'Press "' + GAMES[game].btn + '" or the Space key');
 }
+const groupStaff = (g) => (mode === 'branch' ? g : g + ' staff');              // "Filipino staff", "Male staff", "Branch A"
 const nameK = (s, chars, min) => Math.max(min, Math.min(1, chars / Math.max(1, String(s).length))).toFixed(3);
 function showRolling(p, sub) {               // the name going past, in the big box on the right
   readoutName.textContent = p.name;
@@ -897,9 +1040,12 @@ function showRolling(p, sub) {               // the name going past, in the big 
 function listNo(id) { return state.names.findIndex(x => x.id === id) + 1; }       // place in the names list
 function numDigits() { return Math.max(1, String(state.names.length || 1).length); }
 function ticketText(no) { return String(no).padStart(numDigits(), '0'); }
-function subLine(r) {                          // the small line under a winner's name
-  if (r.game === 'balls') { const no = listNo(r.id); return [no ? 'No. ' + ticketText(no) : '', r.branch].filter(Boolean).join(' · '); }
-  return r.branch || '';
+function subLine(r, full) {                    // the small line under a winner's name
+  const parts = [];
+  if (r.game === 'balls') { const no = listNo(r.id); if (no) parts.push('No. ' + ticketText(no)); }
+  if (r.branch) parts.push(r.branch);
+  if (r.mode === 'nat' || (full && r.mode === 'gender')) parts.push(r.group);
+  return parts.join(' · ');
 }
 
 /* ================= winners list ================= */
@@ -914,7 +1060,7 @@ function renderWinners() {
     if (r.status === 'absent') li.className = 'absent';
     const no = document.createElement('span'); no.className = 'no'; no.textContent = r.status === 'won' ? '#' + r.no : '—';
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.name;
-    const sm = document.createElement('small'); sm.textContent = r.status === 'absent' ? 'Not here' : subLine(r); nm.appendChild(sm);
+    const sm = document.createElement('small'); sm.textContent = r.status === 'absent' ? 'Not here' : subLine(r, true); nm.appendChild(sm);
     const tm = document.createElement('time'); tm.textContent = fmtTime(r.time);
     li.append(no, nm, tm); list.appendChild(li);
   }
@@ -924,14 +1070,18 @@ function renderWinners() {
   $('#dlBtn').disabled = !rows.length;
 }
 function updateCounts() {
-  const n = wheelEntries().length;
+  const step1 = stage() === 'group', items = step1 ? groupItems() : null;
+  const n = step1 ? items.length : wheelEntries().length;
   $('#countLine').textContent = '';
-  const b = document.createElement('b'); b.textContent = n;
-  $('#countLine').append(b, document.createTextNode(n === 1 ? ' name in the wheel' : ' names in the wheel'));
+  const b = document.createElement('b'), staff = step1 ? items.reduce((a, x) => a + x.count, 0) : 0;
+  b.textContent = step1 && mode === 'gender' ? staff : n;
+  $('#countLine').append(b, document.createTextNode(step1 ? (mode === 'gender' ? ' staff in this draw' : ' ' + (n === 1 ? MODES[mode].one : MODES[mode].many) + ' · ' + staffText(staff))
+    : (group() ? ' ' + groupStaff(group()).replace(/ staff$/, '') : '') + (n === 1 ? ' name' : ' names') + ' in the wheel'));
+  updateTabs();
   $('#nextLine').textContent = n ? 'Next: Winner #' + (winnersCount() + 1) : '';
   $('#namesCount').textContent = state.names.length;
   $('#practiceChip').hidden = state.source !== 'practice';
-  const spinBtn = $('#spinBtn'), G = GAMES[game];
+  const spinBtn = $('#spinBtn'), G = step1 ? MODES[mode] : GAMES[game];
   if (!state.names.length) { spinBtn.textContent = 'Add staff names'; spinBtn.disabled = false; }
   else if (game === 'scratch' && scratchGame.loaded) { spinBtn.textContent = 'Reveal the card'; spinBtn.disabled = false; }
   else if (!n) { spinBtn.textContent = 'Everyone has been drawn'; spinBtn.disabled = true; }
@@ -939,7 +1089,45 @@ function updateCounts() {
   $('#hubBtn').disabled = spinning || !n;
   $('#numbersBtn').disabled = !state.names.length;
 }
-function refreshAll() { drawWheel(); if (game !== 'wheel') PLAYERS[game].render(); renderWinners(); updateCounts(); }
+function updateTabs() {
+  for (const b of document.querySelectorAll('#modeTabs button')) {
+    b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+    b.classList.toggle('off', state.names.length > 0 && !hasInfo(b.dataset.mode));
+  }
+  const g = group(), two = mode !== 'all';
+  $('#steps').hidden = !two;
+  if (two) {
+    $('#step1').className = 'step ' + (g ? 'done' : 'now'); $('#step1 i').textContent = g ? '✓' : '1'; $('#step1 b').textContent = g || MODES[mode].title;
+    $('#step2').className = 'step' + (g ? ' now' : '');
+    $('#regroupBtn').hidden = !g;
+  }
+  // only say "same chance" when it is true for the way the draw is set now
+  const st = state.settings, all = !two || state.names.every(p => p[MODES[mode].field]);
+  $('#fairLine').textContent = !two || (all && st.chance === 'staff' && !st.noRepeat) ? 'Every person has the same chance'
+    : st.chance === 'same' ? 'Every ' + MODES[mode].one + ' has the same chance' : 'Every draw is random';
+}
+/* what is on the screen: step 1 is always the wheel (gender: the ball), step 2 is the chosen game */
+const active = () => (stage() === 'group' ? (mode === 'gender' ? 'throw' : 'wheel') : game);
+function showView() {
+  const a = active();
+  document.body.dataset.game = a;
+  for (const k in PLAYERS) PLAYERS[k].view.hidden = k !== a;
+  PLAYERS[a].enter();
+}
+function refreshAll() { cleanGroups(); showView(); renderWinners(); updateCounts(); }
+function setMode(m) {
+  if (spinning || modalStack.length || !MODES[m]) return;
+  if (!state.names.length && m !== 'all') { toast('Add the staff names first'); return; }
+  if (!hasInfo(m)) { toast(`Your list has no ${MODES[m].one}. Add that column in "Names".`); return; }
+  mode = m; state.settings.mode = m; save();
+  refreshAll(); idleReadout();
+}
+async function backToStep1() {
+  const g = group();
+  if (!g || spinning) return;
+  if (!await askConfirm(`Draw the ${MODES[mode].one} again?`, `${g} was drawn and has no winner yet. This goes back to step 1.`, 'Back to step 1')) return;
+  delete state.groups[mode]; save(); refreshAll(); idleReadout();
+}
 
 /* ================= spin ================= */
 const pointer = $('#pointer');
@@ -970,6 +1158,7 @@ function play() {
   if (game === 'scratch' && scratchGame.loaded) { scratchGame.autoReveal(); return; }
   if (spinning) return;
   if (!state.names.length) { openNames(); return; }
+  if (stage() === 'group') { playGroup(); return; }
   const list = wheelEntries();
   const n = list.length;
   if (!n) { toast('Everyone has been drawn. Settings → Start over to draw again.'); return; }
@@ -990,6 +1179,33 @@ function play() {
     announce(list[pick]);
   });
 }
+function playGroup() {                         // step 1: which nationality, gender or branch
+  const items = groupItems(), M = MODES[mode];
+  if (!items.length) { toast('Everyone has been drawn. Settings → Start over to draw again.'); return; }
+  audio.unlock();
+  const pick = pickWeighted(items), a = active();
+  const secs = FAST ? 0.5 : (SPIN_SECONDS[state.settings.spin] || 9);
+  spinning = true;
+  document.body.classList.add('is-spinning');
+  readout.classList.remove('is-winner');
+  readoutLabel.textContent = M.busy;
+  const run = PLAYERS[a].run(items, pick, secs);
+  updateCounts(); renderWinners();
+  run.then((info) => {
+    spinning = false;
+    document.body.classList.remove('is-spinning');
+    window.__lastGroup = Object.assign({ game: a, mode, pick, n: items.length, id: items[pick].id }, info || {}); // for checking only
+    state.groups[mode] = items[pick].id; save();
+    setReadout(M.title, items[pick].name, items[pick].branch, true);
+    renderWinners(); updateCounts();
+    $('#gLabel').textContent = M.title;
+    $('#gName').textContent = items[pick].name; $('#gName').style.setProperty('--k', nameK(items[pick].name, 18, 0.45));
+    $('#gSub').textContent = items[pick].count === 1 ? 'Only 1 staff member in the next draw' : items[pick].count + ' staff in the next draw';
+    openModal($('#groupModal'), '#gOk');
+    confetti.burst(); audio.reveal();
+  });
+}
+function groupOk() { closeModal($('#groupModal')); refreshAll(); idleReadout(); }
 
 /* ---------- 0. wheel ---------- */
 const wheelGame = {
@@ -1002,8 +1218,7 @@ const wheelGame = {
       drawWheel();
       const n = list.length;
       const f = 0.12 + 0.76 * random01();         // stop inside the slice, away from its edges
-      const s = TAU / n;
-      const target = -((pick + f) * s);
+      const target = -(arcs[pick][0] + f * (arcs[pick][1] - arcs[pick][0]));
       const delta = (((target - theta) % TAU) + TAU) % TAU;
       const turns = FAST ? 1 : Math.round(secs * 0.8) + randomInt(2);
       const start = theta, total = turns * TAU + delta, dur = secs * 1000;
@@ -1013,7 +1228,7 @@ const wheelGame = {
         const t = Math.min(1, Math.max(0, (now - t0) / dur));
         theta = start + total * easeOut(t);
         wheelCanvas.style.transform = `rotate(${theta}rad)`;
-        const idx = indexAt(theta, n);
+        const idx = sliceAt(theta);
         if (idx !== lastIdx) {
           lastIdx = idx;
           showRolling(list[idx]);
@@ -1022,7 +1237,7 @@ const wheelGame = {
         if (t < 1) { requestAnimationFrame(frame); return; }
         theta = ((theta % TAU) + TAU) % TAU;
         wheelCanvas.style.transform = `rotate(${theta}rad)`;
-        done({ landed: indexAt(theta, n) });
+        done({ landed: sliceAt(theta) });
       };
       requestAnimationFrame(frame);
     });
@@ -1041,7 +1256,7 @@ const wallGame = (() => {
     }
     const status = new Map(state.results.map(r => [r.id, r.status]));
     const frag = document.createDocumentFragment();
-    for (const p of state.names) {
+    for (const p of pool()) {
       const el = document.createElement('span');
       el.className = 'tile'; el.textContent = p.name;
       const st = status.get(p.id);
@@ -1068,7 +1283,7 @@ const wallGame = (() => {
   }
   function run(list, pick, secs) {
     return new Promise((done) => {
-      if (tiles.size !== state.names.length) render();
+      if (tiles.size !== pool().length) render();
       const n = list.length, dur = secs * 1000, t0 = performance.now();
       let next = 0, last = -1;
       const step = (now) => {
@@ -1118,7 +1333,7 @@ const slotGame = (() => {
     return d;
   }
   function randomPart(r) {
-    const src = state.names; if (!src.length) return '★';
+    const src = pool(); if (!src.length) return '★';
     let v = '★';
     for (let i = 0; i < 6 && v === '★'; i++) v = partsOf(src[Math.floor(Math.random() * src.length)])[r];
     return v;
@@ -1450,20 +1665,191 @@ const scratchGame = (() => {
   return { view, render, enter: render, resize, run, autoReveal, get loaded() { return loaded; } };
 })();
 
-const PLAYERS = { wheel: wheelGame, wall: wallGame, slot: slotGame, gift: giftGame, balls: ballsGame, scratch: scratchGame };
+/* ---------- 6. ball throw (By gender): a ball bounces on two gift boxes and falls into one ----------
+   The box is already picked fairly by playGroup(); the bounces before it are only for show. */
+const throwGame = (() => {
+  const view = $('#throwView'), cv = $('#throwCv'), c = cv.getContext('2d');
+  const SIDES = ['Male', 'Female'];
+  let W = 0, H = 0, g = null, running = false, segs = null, t0 = 0, speed = 1, seg = -1, finish = null;
+  let ball = { x: 0, y: 0, k: 1, rot: 0 }, trail = [], sparks = [], hitAt = [-1e9, -1e9], lit = -1, open = -1, openAt = 0, inside = false, lastTick = 0, items = [];
+  function size() {
+    const b = cv.getBoundingClientRect(); if (!b.width || !b.height) return false;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(b.width * dpr), h = Math.round(b.height * dpr);
+    if (segs) return true;                      // never change the size while the ball is in the air
+    if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; layout(); rest(); }
+    return true;
+  }
+  function layout() {
+    const bw = Math.min(W * 0.35, H * 0.5), bh = bw * 0.74, lid = bw * 0.17, ground = H * 0.93, top = ground - bh, off = bw * 0.7;
+    const lidTop = top - lid * 0.72, r = bw * 0.135;
+    g = { bw, bh, lid, ground, top, lidTop, r, cx: [W / 2 - off, W / 2 + off], post: lidTop - lid * 0.55, hop: Math.max(r * 2, lidTop - r * 2 - H * 0.03) };
+  }
+  function rest() { ball = { x: W / 2, y: g.ground - g.r * 1.5, k: 1.7, rot: 0 }; trail = []; }
+  function render() {                           // ready: both lids closed, the ball waits in front
+    if (segs) return;
+    items = stage() === 'group' && mode === 'gender' ? groupItems() : [];
+    open = -1; lit = -1; inside = false; sparks = [];
+    start(); if (g) rest();
+  }
+  function start() { if (!size()) return; if (!running) { running = true; requestAnimationFrame(loop); } }
+  function loop(now) { if (view.hidden) { running = false; return; } size(); move(now); draw(now); requestAnimationFrame(loop); }
+
+  /* the way of the ball: throw -> bounces -> balancing on the star stand in the middle -> into one box */
+  function build(side, secs) {
+    const wob = Math.min(2.4, Math.max(1.1, secs * 0.2)), fall = 0.75, toss = 1, post = 0.8;
+    const room = Math.max(1.4, secs - wob - fall - toss - post), hops = Math.max(2, Math.round(room / 0.74)), out = [];
+    const land = (s) => ({ x: g.cx[s] + (Math.random() - 0.5) * g.bw * 0.4, y: g.lidTop - g.r, s });
+    let at = 0, s = randomInt(2), same = 0, from = { x: ball.x, y: ball.y };
+    const add = (type, dur, to, more) => { out.push(Object.assign({ type, a: at, b: at + dur, from, to }, more)); at += dur; from = to; };
+    add('toss', toss, land(s));
+    for (let i = 0; i < hops; i++) {
+      if (randomInt(4) === 0 && !same) same = 1; else { s = 1 - s; same = 0; }
+      add('hop', room / hops * (1.18 - 0.36 * i / Math.max(1, hops - 1)), land(s));
+    }
+    add('hop', post, { x: W / 2, y: g.post - g.r, s: -1 });
+    const end = side ? 0.62 : -0.62;            // how far it leans when it falls
+    add('wobble', wob, { x: W / 2 + g.r * Math.sin(end), y: g.post - g.r * Math.cos(end) }, { end });
+    add('fall', fall, { x: g.cx[side], y: g.top + g.bh * 0.45, s: side });
+    return out;
+  }
+  function ask() { showRolling({ name: 'Male or female?' }, ''); readoutName.parentElement.style.setProperty('--k', '0.74'); }
+  function burst(x, y, n, power) { for (let i = 0; i < n; i++) { const a = -Math.PI * Math.random(), v = (0.3 + Math.random()) * power; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col: T.confetti[(Math.random() * T.confetti.length) | 0] }); } }
+  function ended(i, now) {                      // one part of the way is finished
+    const q = segs[i];
+    if (q.type === 'toss' || q.type === 'hop') {
+      if (q.to.s >= 0) {
+        hitAt[q.to.s] = now; lit = q.to.s; audio.thunk(); burst(q.to.x, g.lidTop, 10, W * 0.006);
+        showRolling({ name: SIDES[q.to.s] + '?' }, '');
+      } else { lit = -1; audio.tick(0.7); readoutLabel.textContent = 'Where will it fall?'; ask(); }
+    } else if (q.type === 'wobble') { open = q.end > 0 ? 1 : 0; openAt = now; audio.pop(); }
+    else if (q.type === 'fall') {
+      const side = ball.x < W / 2 ? 0 : 1, res = finish; finish = null;         // read from where the ball is, so the test can compare it with the pick
+      inside = true; lit = side; hitAt[side] = now; audio.thunk(); burst(g.cx[side], g.top, 60, W * 0.016);
+      readoutLabel.textContent = 'It is…'; showRolling({ name: SIDES[side] }, '');
+      setTimeout(() => { segs = null; res({ landed: SIDES[side], opened: SIDES[open] }); }, FAST ? 30 : 1100);
+    }
+  }
+  function move(now) {
+    for (const p of sparks) { p.x += p.vx; p.y += p.vy; p.vy += H * 0.0005; p.life -= 0.018; }
+    sparks = sparks.filter(p => p.life > 0);
+    if (!segs || !finish) return;
+    const e = Math.max(0, now - t0) / 1000 * speed;
+    while (seg < 0 || e >= segs[seg].b) {
+      if (seg >= 0) { ball.x = segs[seg].to.x; ball.y = segs[seg].to.y; ended(seg, now); }
+      seg++;
+      if (seg >= segs.length) { seg = segs.length - 1; return; }
+    }
+    const q = segs[seg], u = Math.min(1, (e - q.a) / (q.b - q.a)), old = ball.x;
+    if (q.type === 'wobble') {
+      const a = q.end * Math.sin(Math.PI * 4.5 * u) * (0.3 + 0.7 * u);
+      ball.x = W / 2 + g.r * Math.sin(a); ball.y = g.post - g.r * Math.cos(a); ball.rot = a * 2.2;
+      if (now - lastTick > 130) { lastTick = now; audio.tick(0.5); }
+      if (Math.abs(a) > 0.08) lit = a > 0 ? 1 : 0;
+    } else {
+      const len = q.b - q.a, h = q.type === 'toss' ? g.hop + (g.ground - g.lidTop) * 0.45 : q.type === 'fall' ? g.bw * 0.5 : Math.min(g.hop, g.hop * 1.1 * len * len + g.r);
+      ball.x = q.from.x + (q.to.x - q.from.x) * u;
+      ball.y = Math.max(g.r * 1.05, q.from.y + (q.to.y - q.from.y) * u - 4 * h * u * (1 - u));
+      ball.rot += (ball.x - old) / g.r * 0.6 + 0.02;
+      if (q.type === 'toss') ball.k = 1.7 - 0.7 * easeOutQuad(u);
+    }
+    trail.push([ball.x, ball.y, ball.k]); if (trail.length > 13) trail.shift();
+  }
+
+  /* drawing */
+  const ink = (hex) => { const v = parseInt(hex.slice(1), 16); return (((v >> 16) & 255) * 0.299 + ((v >> 8) & 255) * 0.587 + (v & 255) * 0.114) > 150 ? '#2a1a12' : '#ffffff'; };
+  function rect(x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
+  function shine(x, y, w) { const s = c.createLinearGradient(x, y, x + w, y); s.addColorStop(0, 'rgba(255,255,255,.2)'); s.addColorStop(0.45, 'rgba(255,255,255,0)'); s.addColorStop(1, 'rgba(0,0,0,.26)'); return s; }
+  function star(x, y, r, rot) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = rot - Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); }
+  function sign(side, x, y, r) {                // the male and female signs
+    c.lineWidth = r * 0.34; c.lineCap = 'round'; c.beginPath();
+    if (side === 0) { c.arc(x - r * 0.2, y + r * 0.2, r * 0.68, 0, TAU); c.moveTo(x + r * 0.3, y - r * 0.3); c.lineTo(x + r * 0.95, y - r * 0.95); c.moveTo(x + r * 0.4, y - r * 0.95); c.lineTo(x + r * 0.95, y - r * 0.95); c.lineTo(x + r * 0.95, y - r * 0.4); }
+    else { c.arc(x, y - r * 0.35, r * 0.68, 0, TAU); c.moveTo(x, y + r * 0.33); c.lineTo(x, y + r * 1.15); c.moveTo(x - r * 0.42, y + r * 0.76); c.lineTo(x + r * 0.42, y + r * 0.76); }
+    c.stroke();
+  }
+  function drawBox(side, now) {
+    const { bw, bh, lid, top, lidTop, ground } = g, x = g.cx[side] - bw / 2, [col, rib] = T.gifts[side ? 0 : 1];
+    const it = items.find(q => q.id === SIDES[side]), hit = Math.exp(-(now - hitAt[side]) / 110), dy = hit * lid * 0.35;
+    const won = open === side, base = (!it && items.length) || (open >= 0 && !won && inside) ? 0.35 : 1;
+    c.save(); c.globalAlpha = base;
+    if (won && inside) { const z = 1 + 0.07 * Math.min(1, (now - hitAt[side]) / 260); c.translate(g.cx[side], ground); c.scale(z, z); c.translate(-g.cx[side], -ground); }
+    c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(g.cx[side], ground, bw * 0.58, bw * 0.06, 0, 0, TAU); c.fill();
+    if (won) {                                  // light from the open box
+      const l = c.createRadialGradient(g.cx[side], top, 0, g.cx[side], top, bh * 1.7);
+      l.addColorStop(0, 'rgba(255,247,214,.95)'); l.addColorStop(0.35, 'rgba(255,226,140,.38)'); l.addColorStop(0.75, 'rgba(255,226,140,.08)'); l.addColorStop(1, 'rgba(255,226,140,0)');
+      c.save(); c.globalAlpha = Math.min(1, (now - openAt) / 500); c.fillStyle = l; c.beginPath(); c.moveTo(x + bw * 0.06, top); c.lineTo(x - bw * 0.1, top - bh * 2); c.lineTo(x + bw * 1.1, top - bh * 2); c.lineTo(x + bw * 0.94, top); c.fill(); c.restore();
+      c.fillStyle = shade(col, 0.4); c.beginPath(); c.ellipse(g.cx[side], top + 1, bw * 0.48, bw * 0.05, 0, 0, TAU); c.fill();
+      if (segs) drawBall();                     // the ball goes in behind the front of the box
+      c.globalAlpha = base;
+    }
+    const yb = top + dy * 0.6;
+    c.fillStyle = col; rect(x, yb, bw, ground - yb, bw * 0.03); c.fill();
+    c.fillStyle = rib; c.fillRect(x + bw * 0.07, yb, bw * 0.08, ground - yb); c.fillRect(x + bw * 0.85, yb, bw * 0.08, ground - yb);
+    c.fillStyle = shine(x, yb, bw); rect(x, yb, bw, ground - yb, bw * 0.03); c.fill();
+    if (lit === side) { c.save(); c.strokeStyle = T.foil[0]; c.lineWidth = bw * 0.022; c.shadowColor = T.foil[0]; c.shadowBlur = bw * 0.12; rect(x, yb, bw, ground - yb, bw * 0.03); c.stroke(); c.restore(); }
+    const k = ink(col); c.fillStyle = k; c.strokeStyle = k; c.textAlign = 'center'; c.textBaseline = 'middle';
+    sign(side, g.cx[side], top + bh * 0.27, bw * 0.085);
+    c.font = `800 ${(bw * (side ? 0.148 : 0.17)).toFixed(1)}px "Segoe UI", system-ui, sans-serif`; c.fillText(SIDES[side].toUpperCase(), g.cx[side], top + bh * 0.58);
+    c.font = `600 ${(bw * 0.072).toFixed(1)}px "Segoe UI", system-ui, sans-serif`;
+    c.fillText(it ? it.branch : items.length ? 'not in this draw' : '', g.cx[side], top + bh * 0.81);
+    c.save();                                   // the lid: flat, or thrown open to the outside
+    if (won) { const p = easeOutQuad(Math.min(1, (now - openAt) / 320)), px = side ? x + bw * 1.03 : x - bw * 0.03; c.translate(px, top); c.rotate((side ? 1 : -1) * p * 1.42); c.translate(-px, -top); }
+    const lx = x - bw * 0.04, lw = bw * 1.08;
+    c.fillStyle = col; rect(lx, lidTop + dy, lw, lid, bw * 0.03); c.fill();
+    c.fillStyle = rib; c.fillRect(x + bw * 0.07, lidTop + dy, bw * 0.08, lid); c.fillRect(x + bw * 0.85, lidTop + dy, bw * 0.08, lid);
+    c.fillStyle = shine(x, lidTop, bw); rect(lx, lidTop + dy, lw, lid, bw * 0.03); c.fill();
+    c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = Math.max(1, bw * 0.006); rect(lx, lidTop + dy, lw, lid, bw * 0.03); c.stroke();
+    c.restore(); c.restore();
+  }
+  function drawPost() {                         // the stand in the middle
+    const w = g.bw * 0.05, x = W / 2, s = c.createLinearGradient(x - w, 0, x + w, 0);
+    s.addColorStop(0, T.foil[2]); s.addColorStop(0.4, T.foil[0]); s.addColorStop(0.65, T.foil[1]); s.addColorStop(1, T.foil[2]);
+    c.fillStyle = s; c.fillRect(x - w / 2, g.post, w, g.ground - g.post);
+    c.beginPath(); c.ellipse(x, g.ground, w * 2.6, w * 0.7, 0, 0, TAU); c.fill();
+    c.beginPath(); c.ellipse(x, g.post + w * 0.25, w * 1.1, w * 0.4, 0, 0, TAU); c.fill();
+  }
+  function drawBall() {
+    const r = g.r * ball.k;
+    if (segs) trail.forEach(([x, y, k], i) => { c.globalAlpha = 0.02 * i; c.fillStyle = T.foil[0]; c.beginPath(); c.arc(x, y, g.r * k * (0.4 + 0.045 * i), 0, TAU); c.fill(); });
+    c.globalAlpha = 1;
+    const s = c.createRadialGradient(ball.x - r * 0.35, ball.y - r * 0.4, r * 0.08, ball.x, ball.y, r);
+    s.addColorStop(0, '#ffffff'); s.addColorStop(0.28, T.foil[0]); s.addColorStop(0.62, T.foil[1]); s.addColorStop(1, T.foil[2]);
+    c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = r * 0.4; c.shadowOffsetY = r * 0.18;
+    c.fillStyle = s; c.beginPath(); c.arc(ball.x, ball.y, r, 0, TAU); c.fill(); c.restore();
+    c.fillStyle = T.balls[0]; star(ball.x, ball.y, r * 0.52, ball.rot);
+  }
+  function draw(now) {
+    c.clearRect(0, 0, W, H);
+    if (!segs && open < 0) { ball.y = g.ground - g.r * 1.5 - Math.abs(Math.sin(now / 420)) * g.r * 0.5; ball.rot = Math.sin(now / 900) * 0.25; }
+    drawPost(); drawBox(0, now); drawBox(1, now);
+    if (open < 0) drawBall();
+    for (const p of sparks) { c.globalAlpha = Math.max(0, p.life); c.fillStyle = p.col; star(p.x, p.y, g.r * 0.17, p.life * 6); }
+    c.globalAlpha = 1;
+  }
+  function run(list, pick, secs) {
+    return new Promise((done) => {
+      items = list; size(); rest(); open = -1; lit = -1; inside = false; sparks = []; hitAt = [-1e9, -1e9];
+      segs = build(SIDES.indexOf(list[pick].id), FAST ? 4 : secs);      // a test run is the short throw, played fast
+      speed = FAST ? 8 : 1; seg = -1; finish = done; t0 = performance.now();
+      ask();
+      start();
+    });
+  }
+  cv.addEventListener('click', () => play());
+  return { view, render, enter: render, resize() { size(); }, run };
+})();
+
+const PLAYERS = { wheel: wheelGame, wall: wallGame, slot: slotGame, gift: giftGame, balls: ballsGame, scratch: scratchGame, throw: throwGame };
 function setGame(g) {
-  game = PLAYERS[g] ? g : 'wheel';
-  document.body.dataset.game = game;
-  for (const k in PLAYERS) PLAYERS[k].view.hidden = k !== game;
+  game = GAMES[g] ? g : 'wheel';
   for (const b of document.querySelectorAll('#gamePick button')) b.setAttribute('aria-pressed', String(b.dataset.game === game));
-  PLAYERS[game].enter();
+  showView();
   updateCounts();
   if (!spinning) idleReadout();
 }
 
 let pendingRec = null;
 function announce(p) {
-  const rec = { id: p.id, name: p.name, branch: p.branch || '', status: 'won', no: winnersCount() + 1, time: new Date().toISOString(), game };
+  const rec = { id: p.id, name: p.name, branch: p.branch || '', nat: p.nat || '', gender: p.gender || '', mode, group: group(), status: 'won', no: winnersCount() + 1, time: new Date().toISOString(), game };
   state.results.push(rec);
   save();
   pendingRec = rec;
@@ -1473,16 +1859,21 @@ function announce(p) {
   $('#wName').textContent = rec.name;
   $('#wName').style.setProperty('--k', nameK(rec.name, 24, 0.45));
   $('#wBranch').textContent = sub;
+  const more = $('#wMore');                    // a second winner from the same group
+  more.hidden = !rec.group || !wheelEntries().length;
+  more.textContent = 'One more from ' + rec.group;
   renderWinners(); updateCounts();
   openModal($('#winModal'), '#wOk');
   confetti.burst();
   audio.win();
 }
-function winOk() {
+function winOk(again) {
   if (!pendingRec) return;
   pendingRec = null;
+  if (again !== true && mode !== 'all') { delete state.groups[mode]; save(); }   // the next prize starts at step 1
   closeModal($('#winModal'));
   refreshAll();
+  if (again === true) idleReadout();
 }
 function winAbsent() {
   if (!pendingRec) return;
@@ -1490,46 +1881,84 @@ function winAbsent() {
   rec.status = 'absent'; rec.no = null;
   save();
   closeModal($('#winModal'));
-  refreshAll();
-  setReadout('Not here', rec.name, 'Press "' + GAMES[game].btn + '" for the next winner');
+  refreshAll();                                // the group stays: the next person comes from the same group
+  setReadout('Not here', rec.name, 'Press "' + (stage() === 'group' ? MODES[mode] : GAMES[game]).btn + '" for the next winner');
+  if (rec.group && stage() === 'group') toast(`Nobody is left in ${rec.group}. Draw the ${MODES[mode].one} again.`);
 }
 
 /* ================= names ================= */
+// Different spellings that mean the same nationality ("Philippines", "Filipina" -> "Filipino")
+const NATIONS = {
+  Filipino: 'filipino filipina filipinos philippines philippine pilipino philipino phillipines phillipino philippino pinoy', Indian: 'indian india', 'Sri Lankan': 'srilankan srilanka srilankans',
+  Nepali: 'nepali nepal nepalese', Bangladeshi: 'bangladeshi bangladesh', Pakistani: 'pakistani pakistan', Japanese: 'japanese japan', Myanmar: 'myanmar burmese burma myanmarese', Indonesian: 'indonesian indonesia',
+  Vietnamese: 'vietnamese vietnam', Thai: 'thai thailand', Chinese: 'chinese china', Korean: 'korean korea southkorea southkorean', Malaysian: 'malaysian malaysia', Egyptian: 'egyptian egypt', Moroccan: 'moroccan morocco',
+  Tunisian: 'tunisian tunisia', Algerian: 'algerian algeria', Syrian: 'syrian syria', Lebanese: 'lebanese lebanon', Jordanian: 'jordanian jordan', Sudanese: 'sudanese sudan', Ethiopian: 'ethiopian ethiopia', Kenyan: 'kenyan kenya',
+  Ugandan: 'ugandan uganda', Nigerian: 'nigerian nigeria', Ghanaian: 'ghanaian ghana', Cameroonian: 'cameroonian cameroon', Russian: 'russian russia', Ukrainian: 'ukrainian ukraine', Uzbek: 'uzbek uzbekistan uzbekistani',
+  Emirati: 'emirati uae unitedarabemirates', British: 'british uk unitedkingdom', American: 'american usa unitedstates', Italian: 'italian italy', French: 'french france', Spanish: 'spanish spain', Brazilian: 'brazilian brazil', Mongolian: 'mongolian mongolia'
+};
+const NATION_OF = new Map(Object.entries(NATIONS).flatMap(([label, list]) => list.split(' ').map(k => [k, label])));
+const nationOf = (v) => NATION_OF.get(v.toLowerCase().replace(/[^a-z]/g, '')) || v;
+function genderOf(v) {
+  const k = v.toLowerCase().replace(/[^a-z]/g, '');
+  return /^(m|male|man|men|boy|mr)$/.test(k) ? 'Male' : /^(f|female|woman|women|lady|girl|ms|mrs|miss)$/.test(k) ? 'Female' : '';
+}
+function sameSpelling(rows, f) {               // "Branch a" and "BRANCH A" become one group, with the spelling used most
+  const seen = new Map();
+  for (const r of rows) if (r[f]) { const k = r[f].toLowerCase(), m = seen.get(k) || new Map(); m.set(r[f], (m.get(r[f]) || 0) + 1); seen.set(k, m); }
+  const best = new Map([...seen].map(([k, m]) => [k, [...m].sort((a, b) => b[1] - a[1])[0][0]]));
+  for (const r of rows) if (r[f]) r[f] = best.get(r[f].toLowerCase());
+}
+const COL = { nat: /(nationality|nation\b|citizenship|country)/i, gender: /(gender|\bsex\b)/i, branch: /(branch|outlet|restaurant|location|department|dept)/i };
 function parseNames(text) {
   const clean = (c) => (c || '').replace(/\s+/g, ' ').trim();
   const lines = text.split(/\r?\n/).filter(l => l.trim());
   const rows = [];
   // A heading row from Excel (e.g. "ID | Employee Name | Branch") tells us which columns to use.
-  let header = null, nameIdx = -1, firstIdx = -1, lastIdx = -1, branchIdx = -1;
-  if (lines.length) {
+  let header = null, nameIdx = -1, firstIdx = -1, lastIdx = -1, branchIdx = -1, natIdx = -1, genderIdx = -1;
+  const isHeading = (l, i) => {                // the first line, or a line further down when there is a title above the table
+    const h = l.split('\t').map(clean);
+    return h.some(c => /name/i.test(c)) && (i === 0 || h.filter(c => /name/i.test(c) || COL.nat.test(c) || COL.gender.test(c) || COL.branch.test(c)).length > 1);
+  };
+  const top = lines.slice(0, 10);
+  let at = top.findIndex((l, i) => isHeading(l, i + 1));        // best: a line with two or more known headings
+  if (at < 0 && top.length && isHeading(top[0], 0)) at = 0;
+  if (at >= 0) {
+    lines.splice(0, at);
     const h = lines[0].split('\t').map(clean);
-    if (h.some(c => /name/i.test(c))) {
+    {
       header = h;
       firstIdx = h.findIndex(c => /first/i.test(c) && /name/i.test(c));
       lastIdx = h.findIndex(c => /(last|sur|family)/i.test(c) && /name/i.test(c));
       nameIdx = h.findIndex((c, i) => /name/i.test(c) && i !== firstIdx && i !== lastIdx && !/(middle|user|login|branch|company|position|job)/i.test(c));
       if (nameIdx < 0 && firstIdx < 0) nameIdx = h.findIndex(c => /name/i.test(c));
-      branchIdx = h.findIndex(c => /(branch|outlet|restaurant|location|department|dept)/i.test(c));
+      branchIdx = h.findIndex(c => COL.branch.test(c));
+      natIdx = h.findIndex(c => COL.nat.test(c));
+      genderIdx = h.findIndex(c => COL.gender.test(c));
       lines.shift();
     }
   }
+  let noHeading = false;
   for (const raw of lines) {
     const all = raw.split('\t').map(clean);
-    let name, branch = '';
+    let name, branch = '', nat = '', gender = '';
     if (header) {
       name = nameIdx >= 0 ? all[nameIdx] : [all[firstIdx], all[lastIdx]].filter(Boolean).join(' ');
       if (!name && firstIdx >= 0) name = [all[firstIdx], all[lastIdx]].filter(Boolean).join(' ');
       branch = branchIdx >= 0 ? (all[branchIdx] || '') : '';
+      nat = natIdx >= 0 ? nationOf(all[natIdx] || '') : '';
+      gender = genderIdx >= 0 ? genderOf(all[genderIdx] || '') : '';
     } else {
       const cols = all.filter(c => c !== '');
+      if (cols.length > 2) noHeading = true;
       if (cols.length > 1 && /^[#\d]+[.)]?$/.test(cols[0])) cols.shift();   // row number or staff ID column
       name = cols[0] || ''; branch = cols[1] || '';
       if (cols.length === 1) name = name.replace(/^\d+\s*[.)]\s+/, '');      // "1. Name"
     }
     name = clean(name);
     if (!name) continue;
-    rows.push({ name: name.slice(0, 80), branch: clean(branch).slice(0, 40) });
+    rows.push({ name: name.slice(0, 80), branch: clean(branch).slice(0, 40), nat: nat.slice(0, 40), gender });
   }
+  sameSpelling(rows, 'branch'); sameSpelling(rows, 'nat');
   const seen = new Map();
   for (const r of rows) { const k = r.name.toLowerCase(); seen.set(k, (seen.get(k) || 0) + 1); }
   const dups = [];
@@ -1537,12 +1966,98 @@ function parseNames(text) {
   let used = '';
   if (header) {
     const nm = nameIdx >= 0 ? header[nameIdx] : [header[firstIdx], header[lastIdx]].filter(Boolean).join(' + ');
-    used = '"' + nm + '"' + (branchIdx >= 0 ? ' and "' + header[branchIdx] + '"' : '');
+    used = [nm, natIdx >= 0 && header[natIdx], genderIdx >= 0 && header[genderIdx], branchIdx >= 0 && header[branchIdx]].filter(Boolean).map(x => '"' + x + '"').join(', ');
   }
-  return { rows, skippedHeader: !!header, used, dups };
+  return { rows, skippedHeader: !!header, used, dups, noHeading, cols: { nat: natIdx >= 0, gender: genderIdx >= 0, branch: branchIdx >= 0 } };
+}
+
+/* ================= Excel file (read here in the browser, nothing is sent) ================= */
+function unzip(buf) {                           // .xlsx is a zip file; gives back a function that reads one file in it
+  const u = new Uint8Array(buf), v = new DataView(buf);
+  let e = u.length - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('not an Excel file');
+  const files = new Map(), count = v.getUint16(e + 10, true), dec = new TextDecoder();
+  let p = v.getUint32(e + 16, true);
+  for (let i = 0; i < count && v.getUint32(p, true) === 0x02014b50; i++) {
+    const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true);
+    files.set(dec.decode(u.subarray(p + 46, p + 46 + nl)).replace(/^\//, ''), { method, size, off });
+    p += 46 + nl + xl + cl;
+  }
+  return async (name) => {
+    const f = files.get(name); if (!f) return null;
+    const start = f.off + 30 + v.getUint16(f.off + 26, true) + v.getUint16(f.off + 28, true), bytes = u.subarray(start, start + f.size);
+    if (f.method === 0) return dec.decode(bytes);
+    return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  };
+}
+async function readXlsx(buf) {                  // every sheet as rows of text (hidden rows left out, like copy and paste)
+  const read = unzip(buf);
+  const xml = async (name) => { const t = await read(name); return t == null ? null : new DOMParser().parseFromString(t, 'application/xml'); };
+  const all = (el, tag) => [...el.getElementsByTagNameNS('*', tag)];
+  const textOf = (el) => all(el, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('');   // no furigana
+  const book = await xml('xl/workbook.xml'), rels = await xml('xl/_rels/workbook.xml.rels');
+  if (!book || !rels) throw new Error('not an Excel file');
+  const target = new Map(all(rels, 'Relationship').map(r => [r.getAttribute('Id'), r.getAttribute('Target').replace(/^\/?(xl\/)?/, 'xl/')]));
+  const ss = await xml('xl/sharedStrings.xml'), shared = ss ? all(ss, 'si').map(textOf) : [];
+  const sheets = [];
+  for (const sh of all(book, 'sheet')) {
+    if (/hidden/i.test(sh.getAttribute('state') || '')) continue;
+    const id = sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || sh.getAttribute('r:id');
+    const doc = await xml(target.get(id) || ''); if (!doc) continue;
+    const rows = []; let hidden = 0;
+    for (const r of all(doc, 'row')) {
+      const row = []; let next = 0;
+      for (const c of all(r, 'c')) {
+        const ref = (c.getAttribute('r') || '').match(/^[A-Z]+/);
+        const col = ref ? [...ref[0]].reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1 : next;
+        next = col + 1;
+        const t = c.getAttribute('t'), val = all(c, 'v')[0];
+        row[col] = (t === 's' ? shared[+(val && val.textContent)] || '' : t === 'inlineStr' ? textOf(c) : t === 'e' ? '' : val ? val.textContent : '').replace(/[\t\r\n]+/g, ' ');
+      }
+      if (!row.some(x => x && x.trim())) continue;
+      if (/^(1|true)$/.test(r.getAttribute('hidden') || '')) { hidden++; continue; }
+      rows.push(Array.from(row, x => x || ''));
+    }
+    sheets.push({ name: sh.getAttribute('name') || '', rows, hidden });
+  }
+  return sheets;
+}
+function readCsv(text) {                        // commas, semicolons or tabs, with "quoted" cells
+  const first = text.split(/\r?\n/, 1)[0], sep = ['\t', ';', ','].sort((a, b) => first.split(b).length - first.split(a).length)[0];
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += /[\t\r\n]/.test(ch) ? ' ' : ch; }
+    else if (ch === '"' && !cell) q = true;
+    else if (ch === sep) { row.push(cell); cell = ''; }
+    else if (ch === '\n') { row.push(cell.replace(/\r$/, '')); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell.replace(/\r$/, '')); rows.push(row); }
+  return rows;
+}
+async function loadFile(file) {
+  const note = $('#fileNote');
+  note.textContent = 'Reading ' + file.name + '…';
+  try {
+    if (file.size > 20e6) throw new Error('too big');
+    let sheets;
+    if (/\.xls[xm]$/i.test(file.name)) sheets = await readXlsx(await file.arrayBuffer());
+    else if (/\.xls$/i.test(file.name)) { note.textContent = 'This is an old Excel file (.xls). In Excel choose Save As → Excel Workbook (.xlsx) and upload that one.'; return; }
+    else sheets = [{ name: '', rows: readCsv((await file.text()).replace(/^\uFEFF/, '')), hidden: 0 }];
+    const texts = sheets.map(s => s.rows.map(r => r.join('\t')).join('\n'));
+    let k = texts.findIndex(t => parseNames(t).skippedHeader);                // the first sheet with a heading row
+    if (k < 0) k = texts.findIndex(t => t.trim());
+    if (k < 0) { note.textContent = 'No names found in ' + file.name + '.'; return; }
+    $('#namesInput').value = texts[k];
+    showParse();
+    note.textContent = file.name + (sheets.length > 1 ? ` · sheet "${sheets[k].name}"` : '') + (sheets[k].hidden ? ` · ${sheets[k].hidden} hidden ${sheets[k].hidden === 1 ? 'row' : 'rows'} left out` : '') + ' · check the list, then press "Put names on the wheel"';
+  } catch (e) { note.textContent = 'This file could not be read. Save it in Excel as .xlsx and try again, or copy and paste the columns.'; }
 }
 function showParse() {
-  const { rows, skippedHeader, used, dups } = parseNames($('#namesInput').value);
+  const { rows, skippedHeader, used, dups, noHeading, cols } = parseNames($('#namesInput').value);
+  const found = $('#parseGroups'); found.textContent = '';
   const info = $('#parseInfo'); info.textContent = '';
   const prev = $('#parsePreview'); prev.textContent = '';
   if (!rows.length) { info.textContent = 'No names yet.'; return; }
@@ -1554,16 +2069,33 @@ function showParse() {
     w.textContent = `${dups.length} ${dups.length === 1 ? 'name appears' : 'names appear'} more than once — check they are different people: ` + dups.slice(0, 6).join(', ') + (dups.length > 6 ? ' …' : '');
     info.appendChild(w);
   }
+  const warn = (text) => { const w = document.createElement('span'); w.className = 'warn'; w.textContent = text; info.appendChild(w); };
+  if (noHeading) warn('There is no heading row, so only the first two columns were used (name and branch). Add the headings First Name, Last Name, Nationality, Gender, Branch.');
+  for (const m of ['nat', 'gender', 'branch']) {
+    const M = MODES[m], count = new Map();
+    for (const r of rows) if (r[M.field]) count.set(r[M.field], (count.get(r[M.field]) || 0) + 1);
+    if (!count.size) { if (skippedHeader) warn(cols[m] ? `The ${M.one} column is empty, so the "${M.tab}" tab stays off.` : `There is no ${M.one} column, so the "${M.tab}" tab stays off.`); continue; }
+    const d = document.createElement('div'), t = document.createElement('b');
+    t.textContent = M.title;
+    d.append(t, document.createTextNode([...count].sort((a, b) => b[1] - a[1]).map(([k, c]) => k + ' ' + c).join(' · ')));
+    found.appendChild(d);
+    const none = rows.filter(r => !r[M.field]);
+    if (none.length) warn(`${none.length} ${none.length === 1 ? 'person has' : 'people have'} no ${M.one} and cannot win in "${M.tab}": ` + none.slice(0, 5).map(r => r.name).join(', ') + (none.length > 5 ? ' …' : ''));
+  }
   for (const r of rows.slice(0, 4)) {
     const li = document.createElement('li'); li.textContent = r.name;
-    if (r.branch) { const sm = document.createElement('small'); sm.textContent = r.branch; li.appendChild(sm); }
+    const more = [r.nat, r.gender, r.branch].filter(Boolean).join(' · ');
+    if (more) { const sm = document.createElement('small'); sm.textContent = more; li.appendChild(sm); }
     prev.appendChild(li);
   }
   if (rows.length > 4) { const li = document.createElement('li'); li.textContent = `+ ${rows.length - 4} more`; prev.appendChild(li); }
 }
 function openNames() {
   if (spinning) return;
-  $('#namesInput').value = state.source === 'pasted' ? state.names.map(n => n.branch ? n.name + '\t' + n.branch : n.name).join('\n') : '';
+  const full = state.names.some(n => n.nat || n.gender);
+  $('#namesInput').value = state.source !== 'pasted' ? ''
+    : (full ? ['Full Name\tNationality\tGender\tBranch'] : []).concat(state.names.map(n => full ? [n.name, n.nat, n.gender, n.branch].join('\t') : n.branch ? n.name + '\t' + n.branch : n.name)).join('\n');
+  $('#fileNote').textContent = 'The file is read on this computer only.';
   showParse();
   openModal($('#namesModal'), '#namesInput');
 }
@@ -1572,12 +2104,13 @@ async function applyNames() {
   if (!rows.length) {
     if (!state.names.length) { closeModal($('#namesModal')); return; }
     if (!await askConfirm('Remove all names?', 'The wheel will be empty and the winners list will be cleared.', 'Remove all', true)) return;
-    state.names = []; state.results = []; state.source = '';
+    state.names = []; state.results = []; state.groups = {}; state.source = ''; mode = state.settings.mode = 'all';
   } else {
     if (state.results.length && !await askConfirm('Start a new draw with these names?', `This clears the winners list (${state.results.length}). Download it first if you need it.`, 'Use these names', true)) return;
     const stamp = Date.now().toString(36);
-    state.names = rows.map((r, i) => ({ id: stamp + '-' + i, name: r.name, branch: r.branch }));
-    state.results = []; state.source = 'pasted';
+    state.names = rows.map((r, i) => ({ id: stamp + '-' + i, name: r.name, branch: r.branch, nat: r.nat, gender: r.gender }));
+    state.results = []; state.groups = {}; state.source = 'pasted';
+    if (!hasInfo(mode)) mode = state.settings.mode = 'all';
   }
   save();
   closeModal($('#namesModal'));
@@ -1589,7 +2122,7 @@ async function usePractice() {
     if (!await askConfirm('Use practice names?', 'This replaces the names on the wheel with 345 made-up names and clears the winners list.', 'Use practice names', true)) return;
   }
   state.names = practiceNames();
-  state.results = []; state.source = 'practice';
+  state.results = []; state.groups = {}; state.source = 'practice';
   save();
   closeModal($('#namesModal'));
   refreshAll(); idleReadout();
@@ -1606,7 +2139,7 @@ async function undoLast() {
 async function startOver() {
   if (!state.results.length) { toast('Nobody has been drawn yet'); return; }
   if (!await askConfirm('Start over?', `All ${state.results.length} people drawn go back on the wheel and the winners list is cleared. Download the list first if you need it.`, 'Start over', true)) return;
-  state.results = []; save();
+  state.results = []; state.groups = {}; save();
   closeModal($('#settingsModal'));
   refreshAll(); idleReadout();
 }
@@ -1626,8 +2159,8 @@ function saveCsv(rows, base) {
 }
 function downloadCsv() {
   if (!state.results.length) return;
-  const rows = [['No', 'Name', 'Branch', 'Result', 'List No', 'Date', 'Time']];
-  for (const r of state.results) rows.push([r.status === 'won' ? r.no : '', r.name, r.branch, r.status === 'won' ? 'Winner' : 'Not here', listNo(r.id) || '', fmtDate(r.time), fmtTime(r.time)]);
+  const rows = [['No', 'Name', 'Branch', 'Nationality', 'Gender', 'Draw', 'Drawn from', 'Result', 'List No', 'Date', 'Time']];
+  for (const r of state.results) rows.push([r.status === 'won' ? r.no : '', r.name, r.branch, r.nat, r.gender, (MODES[r.mode] || MODES.all).tab, r.group || 'All staff', r.status === 'won' ? 'Winner' : 'Not here', listNo(r.id) || '', fmtDate(r.time), fmtTime(r.time)]);
   saveCsv(rows, 'christmas-raffle-winners');
 }
 function downloadNumbers() {                    // for the Lucky number game: who has which number
@@ -1669,6 +2202,7 @@ function escapeTop() {
   if (!top) return;
   if (top.id === 'confirmModal') { if (confirmDone) confirmDone(false); }
   else if (top.id === 'winModal') winOk();
+  else if (top.id === 'groupModal') groupOk();
   else closeModal(top);
 }
 
@@ -1760,7 +2294,13 @@ const audio = (() => {
     bell(1046.5, t + 0.7, 2.4, 0.16); bell(1567.98, t + 0.7, 2.4, 0.11); bell(783.99, t + 0.7, 2.4, 0.1);
     jingle(t, 1.6);
   }
-  return { unlock, tick, win, thunk, pop, scratch };
+  function reveal() {                            // step 1 result: shorter than the winner sound
+    if (!on()) return;
+    const t = ctx.currentTime + 0.03;
+    [783.99, 1046.5, 1318.51].forEach((f, i) => bell(f, t + i * 0.13, 1.3, 0.2));
+    jingle(t, 0.9);
+  }
+  return { unlock, tick, win, reveal, thunk, pop, scratch };
 })();
 
 /* ================= snow ================= */
@@ -1837,6 +2377,10 @@ function syncSettingsUI() {
   $('#snowSwitch').setAttribute('aria-checked', String(!!state.settings.snow));
   $('#soundSwitch').setAttribute('aria-checked', String(!!state.settings.sound));
   $('#soundBtn').setAttribute('aria-pressed', String(!!state.settings.sound));
+  const same = state.settings.chance === 'same';
+  for (const b of document.querySelectorAll('#chanceSeg button')) b.setAttribute('aria-pressed', String(b.dataset.v === (same ? 'same' : 'staff')));
+  $('#chanceNote').textContent = same ? 'Every group has the same chance. A person in a small group then wins much more easily.' : 'Bigger groups get a bigger part, so every person has the same chance.';
+  $('#repeatSwitch').setAttribute('aria-checked', String(!!state.settings.noRepeat));
 }
 function setSound(v) { state.settings.sound = v; save(); syncSettingsUI(); if (v) audio.unlock(); }
 
@@ -1854,6 +2398,14 @@ $('#hubBtn').addEventListener('click', play);
 $('#lever').addEventListener('click', play);
 $('#numbersBtn').addEventListener('click', downloadNumbers);
 for (const b of document.querySelectorAll('#gamePick button')) b.addEventListener('click', () => { state.settings.game = b.dataset.game; save(); setGame(b.dataset.game); });
+for (const b of document.querySelectorAll('#modeTabs button')) b.addEventListener('click', () => { b.blur(); setMode(b.dataset.mode); });   // blur: the Space key must play, not press the tab
+$('#regroupBtn').addEventListener('click', backToStep1);
+$('#gOk').addEventListener('click', groupOk);
+$('#wMore').addEventListener('click', () => winOk(true));
+for (const b of document.querySelectorAll('#chanceSeg button')) b.addEventListener('click', () => { state.settings.chance = b.dataset.v; save(); syncSettingsUI(); refreshAll(); });
+$('#repeatSwitch').addEventListener('click', () => { state.settings.noRepeat = !state.settings.noRepeat; save(); syncSettingsUI(); refreshAll(); });
+$('#fileBtn').addEventListener('click', () => $('#fileInput').click());
+$('#fileInput').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) loadFile(f).finally(() => { e.target.value = ''; }); });
 $('#namesBtn').addEventListener('click', openNames);
 $('#settingsBtn').addEventListener('click', () => { if (!spinning) { syncSettingsUI(); openModal($('#settingsModal')); } });
 $('#soundBtn').addEventListener('click', () => setSound(!state.settings.sound));
@@ -1876,32 +2428,39 @@ for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('c
 for (const o of document.querySelectorAll('.overlay')) o.addEventListener('mousedown', (e) => {
   if (e.target !== o) return;
   if (o.id === 'confirmModal') { if (confirmDone) confirmDone(false); }
-  else if (o.id !== 'winModal') closeModal(o);
+  else if (o.id !== 'winModal' && o.id !== 'groupModal') closeModal(o);
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && modalStack.length) { e.preventDefault(); escapeTop(); return; }
   if (modalStack.length) return;
   const tag = (e.target && e.target.tagName || '').toLowerCase();
-  if (tag === 'textarea' || tag === 'input' || tag === 'select' || tag === 'button') return;
+  if (tag === 'textarea' || tag === 'input' || tag === 'select') return;
+  if (/^[1-4]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); setMode(Object.keys(MODES)[+e.key - 1]); return; }
+  if (tag === 'button') return;
   if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); play(); }
 });
 let resizeTimer = 0;
-window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { sizeWheel(); if (game !== 'wheel') PLAYERS[game].resize(); snow.resize(); }, 120); });
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { sizeWheel(); if (active() !== 'wheel') PLAYERS[active()].resize(); snow.resize(); }, 120); });
 
 // for checking only (no names are sent anywhere)
 window.raffle = {
   indexAt, randomInt, applyTheme, setGame, play, spin: play, slotParts: slotGame.partsOf, listNo, ticketText,
   get theta() { return theta; }, get entries() { return entries; }, get spinning() { return spinning; }, get theme() { return theme; },
   get game() { return game; }, get results() { return state.results; }, get names() { return state.names; }, get settings() { return state.settings; },
-  get cardLoaded() { return scratchGame.loaded; }
+  get cardLoaded() { return scratchGame.loaded; },
+  setMode, groupItems, pickWeighted, parseNames, readXlsx, readCsv,
+  get mode() { return mode; }, get group() { return group(); }, get stage() { return stage(); }, get view() { return active(); }
 };
 
 const urlDesign = params.get('design'), urlGame = params.get('game');
 applyTheme(THEMES[urlDesign] ? urlDesign : state.settings.theme);
 syncSettingsUI();
 snow.resize(); snow.start();
+const urlTab = params.get('tab'), startTab = MODES[urlTab] ? urlTab : state.settings.mode;
+mode = MODES[startTab] && hasInfo(startTab) ? startTab : 'all';
+cleanGroups();
 sizeWheel();
-setGame(PLAYERS[urlGame] ? urlGame : state.settings.game);
+setGame(GAMES[urlGame] ? urlGame : state.settings.game);
 renderWinners(); updateCounts(); idleReadout();
 })();
 </script>
